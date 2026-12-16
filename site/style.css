@@ -6,25 +6,14 @@ img { max-width: 100%; height: auto; }
 .bar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
 .brand { display: flex; align-items: center; gap: 10px; color: inherit; font-weight: 600; text-decoration: none; }
 main section { padding: 40px 0; }
-.hero { text-align: center; }
 h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; }
 h2 { font-size: 20px; margin-bottom: 8px; }
-.lead { max-width: 620px; margin: 16px auto 32px; color: #c3c9d4; font-size: 18px; }
-.island { display: block; margin: 0 auto 32px; }
-.button { display: inline-block; background: #ffb224; color: #08090b; font-weight: 600; text-decoration: none; padding: 12px 28px; border-radius: 99px; }
 .small { color: #9ba3b1; font-size: 14px; margin-top: 12px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.cards article { background: #15171c; border-radius: 20px; padding: 24px; }
-.cards p { color: #c3c9d4; }
-.shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 ul { padding-left: 20px; margin-bottom: 32px; }
 footer { padding: 24px 0 40px; border-top: 1px solid #2c303a; }
 html { scroll-behavior: smooth; }
 nav { display: flex; gap: 20px; flex-wrap: wrap; }
 nav a[aria-current] { color: #f5f6f8; }
-.idea { max-width: 700px; }
-.idea p { color: #c3c9d4; margin-top: 12px; }
-.idea .big { color: #f5f6f8; font-size: clamp(22px, 4vw, 30px); font-weight: 600; line-height: 1.25; }
 .docs { max-width: 760px; padding-top: 16px; }
 .docs section { border-top: 1px solid #2c303a; margin-top: 8px; }
 .docs h3 { font-size: 17px; margin: 16px 0 4px; }

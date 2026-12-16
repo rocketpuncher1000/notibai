@@ -7,41 +7,86 @@
   <meta name="description" content="A small Windows widget that shows the GitHub tasks for the projects on your computer.">
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="landing.css">
+  <script src="preview.js" defer></script>
 </head>
 <body>
   <header class="wrap bar">
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"> NotiBai</a>
-    <nav><a href="#idea">Why NotiBai</a><a href="docs.html">Docs</a><a href="https://github.com/rocketpuncher1000/notibai">GitHub</a></nav>
+    <nav><a href="#idea">Why NotiBai</a><a href="docs.html">Docs</a><a href="https://github.com/rocketpuncher1000/notibai">GitHub &#8599;</a></nav>
   </header>
 
   <main>
     <section class="wrap hero">
-      <h1>Your buddy for what’s next.</h1>
-      <p class="lead">NotiBai is a small Windows widget that puts the GitHub work for the projects on your computer in front of you, and keeps the rest out of the way.</p>
-      <img class="island" src="assets/island.png" width="380" height="56" alt="The island layout showing one review request">
-      <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe">Download for Windows</a></p>
-      <p class="small">64-bit. Also for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a>. Pilot release: the installer is not code-signed yet, so Windows may warn you.</p>
+      <div>
+        <p class="label">GitHub widget for Windows</p>
+        <h1>Your GitHub<br>work, <em>in focus.</em></h1>
+        <p class="lead">See reviews, mentions and assignments from the repos you work on, right on your desktop.</p>
+        <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a></p>
+        <p class="small">64-bit &nbsp;&middot;&nbsp; Also available for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a></p>
+        <p class="small">This pilot installer is unsigned. Windows may show a warning.</p>
+      </div>
+      <div class="preview" data-mode="island" role="group" aria-label="Widget demo">
+        <div class="screen" role="img" aria-label="Compact widget showing a review request">
+          <div class="widget" aria-hidden="true">
+            <img class="island" src="assets/island.png" alt="">
+            <div class="queue">
+              <div class="toolbar">
+                <img src="assets/logo.svg" width="22" alt=""><strong>NotiBai</strong>
+                <span>Synced just now</span><i>&#9881;&#xfe0e;</i><i>&#8963;</i>
+              </div>
+              <div class="tabs"><b>Focus 3</b><span>Local 3</span><span>Not cloned 1</span></div>
+              <div class="task">
+                <strong>Add rate limiting to the sign-in route</strong>
+                <time>18m</time><b>Review requested</b> acme/api
+              </div>
+              <div class="task">
+                <strong>Login flow with device code</strong>
+                <time>36m</time><b>Your branch</b> acme/api
+              </div>
+              <div class="task">
+                <strong>Resume playback on Android</strong>
+                <time>55m</time><b>Assigned to you</b> acme/player
+              </div>
+              <div class="sync"><span>3 local repositories</span> Refresh &nbsp; Restore all</div>
+            </div>
+          </div>
+        </div>
+        <div class="modes" hidden>
+          <button type="button" class="playback" aria-label="Play demo">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 14 8 4 14Z"/></svg>
+          </button>
+          <button type="button" data-view="island" aria-pressed="true">Island</button>
+          <button type="button" data-view="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-view="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
     </section>
 
-    <section class="wrap idea" id="idea">
-      <h2>The idea behind NotiBai</h2>
-      <p class="big">Several projects. Several agents. One of you.</p>
-      <p>When you run many things at once, tasks and backlogs pile up fast. GitHub already holds your code reviews and issues, but with pull requests and issues spread across repositories, it is easy to lose track of what needs you, and to lose your focus looking for it.</p>
-      <p>NotiBai is built for that problem. It looks at what you have cloned and checked out, brings the reviews, mentions and assignments for those projects to the front, and parks the rest where you can find it. You work through your backlog one clear task at a time, so each pull request and issue gets the attention it deserves.</p>
+    <section class="wrap features" id="idea">
+      <p class="label">Why NotiBai</p>
+      <h2>Several projects. One of you.</h2>
+      <div class="columns">
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11zM7 13h10m-10 3h6"/></svg>
+          <h3>Local projects first</h3>
+          <p>See work from repositories you&rsquo;ve cloned and branches you&rsquo;ve checked out. Other repositories stay in a separate tab.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 7h1m3 0h1"/></svg>
+          <h3>One task or the full list</h3>
+          <p>Switch between a compact island and the full queue. Keep it on top in light or dark mode, or hide it with a shortcut.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+          <h3>Open a task in herdr</h3>
+          <p>Give each task its own workspace with your coding agent ready. You decide when to send the prompt.</p>
+        </article>
+      </div>
     </section>
 
-    <section class="wrap cards">
-      <article><h2>Focus on what’s cloned</h2><p>Review requests, your branch, mentions and assignments from local projects. Everything else waits in its own tab.</p></article>
-      <article><h2>Two sizes</h2><p>A one-task island, or the full list. Dark or light, always on top, one shortcut to hide.</p></article>
-      <article><h2>Jump into herdr</h2><p>Open a task in its own space with your coding agent waiting. Nothing is sent until you send it.</p></article>
-    </section>
-
-    <section class="wrap shots">
-      <img src="assets/full.png" width="340" height="500" alt="The full widget in the dark theme">
-      <img src="assets/light.png" width="340" height="500" alt="The full widget in the light theme">
-    </section>
-
-    <section class="wrap">
+    <section class="wrap setup">
+      <div>
       <h2>What you need</h2>
       <ul>
         <li>Windows 10 or 11, and a GitHub account</li>
@@ -50,11 +95,13 @@
         <li>Optional: GitHub CLI for one-click sign-in, and Claude Code or Codex</li>
       </ul>
       <p><a href="docs.html">Read the installation guide</a></p>
-      <h2>Your data</h2>
+      </div>
+      <div><h2>Your data</h2>
       <p>No analytics and no NotiBai server. Your settings stay on your computer, and the app talks to GitHub.</p>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap small">Pilot software, provided as is. Screenshots show sample data. Linux support is planned.</footer>
+  <footer class="wrap small">Pilot software, provided as is. Preview uses sample data. Linux support is planned.</footer>
 </body>
 </html>
