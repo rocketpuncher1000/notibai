@@ -19,3 +19,20 @@ h2 { font-size: 20px; margin-bottom: 8px; }
 .shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 ul { padding-left: 20px; margin-bottom: 32px; }
 footer { padding: 24px 0 40px; border-top: 1px solid #2c303a; }
+html { scroll-behavior: smooth; }
+nav { display: flex; gap: 20px; flex-wrap: wrap; }
+nav a[aria-current] { color: #f5f6f8; }
+.idea { max-width: 700px; }
+.idea p { color: #c3c9d4; margin-top: 12px; }
+.idea .big { color: #f5f6f8; font-size: clamp(22px, 4vw, 30px); font-weight: 600; line-height: 1.25; }
+.docs { max-width: 760px; padding-top: 16px; }
+.docs section { border-top: 1px solid #2c303a; margin-top: 8px; }
+.docs h3 { font-size: 17px; margin: 16px 0 4px; }
+.docs ol, .docs ul { padding-left: 22px; margin-bottom: 16px; }
+.docs li { margin: 6px 0; }
+.docs p { margin-bottom: 10px; }
+.toc { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid #2c303a; }
+code { background: #15171c; border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -11,7 +11,7 @@
 <body>
   <header class="wrap bar">
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"> NotiBai</a>
-    <a href="https://github.com/rocketpuncher1000/notibai">GitHub</a>
+    <nav><a href="#idea">Why NotiBai</a><a href="docs.html">Docs</a><a href="https://github.com/rocketpuncher1000/notibai">GitHub</a></nav>
   </header>
 
   <main>
@@ -21,6 +21,13 @@
       <img class="island" src="assets/island.png" width="380" height="56" alt="The island layout showing one review request">
       <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe">Download for Windows</a></p>
       <p class="small">64-bit. Also for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a>. Pilot release: the installer is not code-signed yet, so Windows may warn you.</p>
+    </section>
+
+    <section class="wrap idea" id="idea">
+      <h2>The idea behind NotiBai</h2>
+      <p class="big">Several projects. Several agents. One of you.</p>
+      <p>When you run many things at once, tasks and backlogs pile up fast. GitHub already holds your code reviews and issues, but with pull requests and issues spread across repositories, it is easy to lose track of what needs you, and to lose your focus looking for it.</p>
+      <p>NotiBai is built for that problem. It looks at what you have cloned and checked out, brings the reviews, mentions and assignments for those projects to the front, and parks the rest where you can find it. You work through your backlog one clear task at a time, so each pull request and issue gets the attention it deserves.</p>
     </section>
 
     <section class="wrap cards">
@@ -42,6 +49,7 @@
         <li><a href="https://herdr.dev">herdr</a>, to open tasks with a coding agent</li>
         <li>Optional: GitHub CLI for one-click sign-in, and Claude Code or Codex</li>
       </ul>
+      <p><a href="docs.html">Read the installation guide</a></p>
       <h2>Your data</h2>
       <p>No analytics and no NotiBai server. Your settings stay on your computer, and the app talks to GitHub.</p>
     </section>

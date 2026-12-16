@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NotiBai docs: requirements, installation and features</title>
+  <meta name="description" content="What you need to run NotiBai, how to install it and what it does.">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap bar">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"> NotiBai</a>
+    <nav><a href="docs.html" aria-current="page">Docs</a><a href="https://github.com/rocketpuncher1000/notibai">GitHub</a></nav>
+  </header>
+
+  <main class="wrap docs">
+    <h1>Docs</h1>
+    <p class="toc"><a href="#requirements">Requirements</a><a href="#install">Installation</a><a href="#features">Features</a><a href="#help">Troubleshooting</a></p>
+
+    <section id="requirements">
+      <h2>Requirements</h2>
+      <table>
+        <thead><tr><th>What</th><th>Needed?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Windows 10 or 11</td><td>Required</td><td>NotiBai is Windows only for now.</td></tr>
+          <tr><td>GitHub account</td><td>Required</td><td>Your tasks come from here.</td></tr>
+          <tr><td><a href="https://git-scm.com/downloads">Git</a></td><td>Required</td><td>Finds your local clones and checked-out branches.</td></tr>
+          <tr><td><a href="https://herdr.dev">herdr</a></td><td>For “Open in herdr”</td><td>Opens a task in its own space.</td></tr>
+          <tr><td>Claude Code or Codex</td><td>Optional</td><td>The coding agent herdr starts.</td></tr>
+          <tr><td><a href="https://cli.github.com">GitHub CLI</a></td><td>Optional</td><td>One-click sign-in.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <ol>
+        <li><b>Download</b> the installer for your PC:
+          <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe">64-bit</a> (most PCs),
+          <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> or
+          <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a>.
+          Windows shows your type under Settings, System, About.</li>
+        <li><b>Run it.</b> The installer is not code-signed yet. If Windows SmartScreen stops it, choose <i>More info</i>, then <i>Run anyway</i>, if you trust the download.</li>
+        <li><b>Accept</b> the privacy policy and terms on the welcome screen.</li>
+        <li><b>Sign in</b> in one of these ways:
+          <ul>
+            <li><i>GitHub CLI:</i> run <code>gh auth login</code> once, then choose “Use my GitHub CLI sign-in”.</li>
+            <li><i>Token:</i> on GitHub, open Settings, Developer settings, Personal access tokens, Tokens (classic). Create one with the <code>repo</code> and <code>notifications</code> scopes and paste it into NotiBai only.</li>
+            <li><i>Sign in with GitHub:</i> needs the client ID of an OAuth app with Device Flow turned on.</li>
+          </ul>
+        </li>
+        <li><b>Add your project folders</b> in Settings, Folders. Every clone inside them is found.</li>
+        <li><b>Choose a browser</b> the first time you click a task. Pick the one signed in to your GitHub account.</li>
+      </ol>
+      <p><b>Updating:</b> quit NotiBai from the tray, then run the newer installer. <b>Removing:</b> use Settings, General, Uninstall.</p>
+    </section>
+
+    <section id="features">
+      <h2>Features</h2>
+      <h3>Focus</h3>
+      <ul>
+        <li><b>Focus:</b> review requests, your branch’s pull request, mentions, assignments and pins, from cloned projects.</li>
+        <li><b>Local:</b> all activity in cloned projects.</li>
+        <li><b>Not cloned:</b> everything else, kept separate.</li>
+        <li><b>Why this?</b> Each task says why it is there. You can pin it, snooze it for four hours or mark it done.</li>
+      </ul>
+      <h3>Widget</h3>
+      <ul>
+        <li><b>Island:</b> a small pill with one focus task at a time.</li>
+        <li><b>Full:</b> all three lists, and it retracts into the island.</li>
+        <li>Dark, light or matching Windows. Always on top, in the tray, shown or hidden with <code>Ctrl+Alt+N</code>.</li>
+        <li>Windows notifications for new review requests.</li>
+      </ul>
+      <h3>Open a task</h3>
+      <ul>
+        <li>In your chosen browser profile.</li>
+        <li>In herdr, as its own space with your agent. With the herdr desktop app the task link is copied, so you paste it with Ctrl+V. Pull requests get their own git worktree, and no agent is started for code that may come from a fork.</li>
+      </ul>
+      <h3>Good to know</h3>
+      <ul>
+        <li>Updates arrive about once a minute.</li>
+        <li>The first 50 results of each search and 50 notifications are read.</li>
+        <li>Linux support is planned. VS Code and Orca support may come later.</li>
+      </ul>
+    </section>
+
+    <section id="help">
+      <h2>Troubleshooting</h2>
+      <p><b>Focus is empty:</b> add the folder that holds your clone in Settings, Folders.</p>
+      <p><b>A private task shows 404 in the browser:</b> choose the browser profile signed in to the right account, in Settings, Open with.</p>
+      <p><b>No “Open in herdr”:</b> install herdr, then restart NotiBai.</p>
+      <p><b>Something else:</b> <a href="https://github.com/rocketpuncher1000/notibai/issues">open an issue</a>. Leave tokens and private repository names out of it.</p>
+    </section>
+  </main>
+
+  <footer class="wrap small">Pilot software, provided as is.</footer>
+</body>
+</html>
