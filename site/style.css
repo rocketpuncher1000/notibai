@@ -1,0 +1,21 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #08090b; color: #f5f6f8; font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+a { color: #ffb224; }
+img { max-width: 100%; height: auto; }
+.wrap { width: min(960px, 100% - 40px); margin: 0 auto; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; font-weight: 600; text-decoration: none; }
+main section { padding: 40px 0; }
+.hero { text-align: center; }
+h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; }
+h2 { font-size: 20px; margin-bottom: 8px; }
+.lead { max-width: 620px; margin: 16px auto 32px; color: #c3c9d4; font-size: 18px; }
+.island { display: block; margin: 0 auto 32px; }
+.button { display: inline-block; background: #ffb224; color: #08090b; font-weight: 600; text-decoration: none; padding: 12px 28px; border-radius: 99px; }
+.small { color: #9ba3b1; font-size: 14px; margin-top: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.cards article { background: #15171c; border-radius: 20px; padding: 24px; }
+.cards p { color: #c3c9d4; }
+.shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+ul { padding-left: 20px; margin-bottom: 32px; }
+footer { padding: 24px 0 40px; border-top: 1px solid #2c303a; }

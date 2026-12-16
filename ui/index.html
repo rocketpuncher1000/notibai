@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NotiBai</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="island" data-tauri-drag-region hidden>
+    <span id="grip" data-tauri-drag-region title="Drag to move"><svg style="pointer-events:none" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path d="M19 9H9v10M29 39h10V29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="8" fill="#FFB224"/></svg></span>
+    <button id="now" type="button"><span id="nowTitle"></span><span id="nowMeta"></span></button>
+    <button id="next" type="button" class="round" aria-label="Next focus task"></button>
+    <button id="islandHerdr" type="button" class="round" aria-label="Open in herdr" title="Open in herdr">&#x276F;_</button>
+    <button id="islandSettings" type="button" class="round" aria-label="Settings" title="Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="expand" type="button" class="round" aria-label="Show all tasks" title="Show all tasks"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <main id="panel" hidden>
+  <header data-tauri-drag-region>
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path d="M19 9H9v10M29 39h10V29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="8" fill="#FFB224"/></svg>
+    <h1 data-tauri-drag-region>NotiBai</h1>
+    <span id="synced" data-tauri-drag-region></span>
+    <button id="settingsBtn" class="round" aria-label="Settings" title="Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="retract" class="round" aria-label="Retract to island" title="Retract"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="hideBtn" class="round" aria-label="Hide to tray" title="Hide to tray">&#x2013;</button>
+  </header>
+
+  <section id="welcome" hidden>
+    <h2>Welcome to NotiBai</h2>
+    <h3>What you need</h3>
+    <ul id="prereqs"></ul>
+    <button id="recheck" type="button" class="link">Check again</button>
+    <details>
+      <summary>Privacy policy</summary>
+      <p><b>Kept on this computer:</b> your settings, scanned folders, pins and snoozes in %APPDATA%\NotiBai, and your GitHub token in Windows Credential Manager. With GitHub CLI sign-in the token is not stored by NotiBai.</p>
+      <p><b>Read on this computer:</b> git remotes and branch names in the folders you choose, and browser profile names. NotiBai does not read your source code.</p>
+      <p><b>Sent out:</b> requests to GitHub to sign you in and fetch your tasks. NotiBai has no analytics and no server of its own.</p>
+      <p><b>Passed to other apps:</b> when you open a task, its address goes to your browser, or to the clipboard and herdr. Those apps and any agent you use have their own policies.</p>
+      <p><b>Removing data:</b> Sign out deletes the saved token. Delete %APPDATA%\NotiBai to remove settings.</p>
+    </details>
+    <details>
+      <summary>Terms of use</summary>
+      <p>NotiBai is pilot software, provided as is, without warranty. It may miss, delay or wrongly rank tasks, so do not rely on it as your only source.</p>
+      <p>You are responsible for your GitHub account, and for following your organization's rules.</p>
+      <p>“Open in herdr” may fetch a pull request, create a git worktree and start a coding agent. You decide what the agent is asked and what you keep. Review unfamiliar code before running it.</p>
+      <p>To the extent the law allows, the makers are not liable for loss arising from use of the app.</p>
+    </details>
+    <label class="check"><input type="checkbox" id="agree"> I accept the privacy policy and terms of use</label>
+    <button id="accept" type="button" class="primary" disabled>Continue</button>
+  </section>
+
+  <p id="error" role="alert" hidden></p>
+
+  <button id="notice" class="outline" title="Dismiss" hidden></button>
+
+  <section id="signin" hidden>
+    <h2>Sign in</h2>
+    <div id="device" hidden>
+      <p class="muted">Enter this code on GitHub:</p>
+      <p id="code"></p>
+      <button id="openLogin" class="primary">Open GitHub</button>
+      <button id="cancelLogin" class="outline">Cancel</button>
+    </div>
+    <div id="methods">
+      <form id="oauth">
+        <div id="clientRow">
+          <label for="clientId">OAuth app client ID (asked once)</label>
+          <input id="clientId" autocomplete="off">
+          <p class="muted">On GitHub: Settings, Developer settings, OAuth Apps, New. Turn on Device Flow.</p>
+        </div>
+        <button class="primary">Sign in with GitHub</button>
+      </form>
+      <button id="useGh" class="outline">Use my GitHub CLI sign-in</button>
+      <details>
+        <summary>Use a token instead</summary>
+        <form id="tokenForm">
+          <label for="token">Classic token with repo and notifications scopes</label>
+          <input id="token" type="password" autocomplete="off" required>
+          <button class="outline">Connect</button>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <section id="list" hidden>
+    <nav id="tabs"></nav>
+    <ul id="items"></ul>
+  </section>
+
+  <section id="settings" hidden>
+    <div class="title-row"><button id="back" type="button" class="link">&#x2039; Back</button><h2>Settings</h2></div>
+    <nav id="sections" aria-label="Settings sections">
+      <button type="button" data-section="folders">Folders</button>
+      <button type="button" data-section="open">Open with</button>
+      <button type="button" data-section="account">Account</button>
+      <button type="button" data-section="general">General</button>
+    </nav>
+
+    <div class="pane" data-pane="folders">
+      <p class="muted">Projects cloned inside these folders appear in Focus.</p>
+      <ul id="folderList"></ul>
+      <button id="addFolder" type="button" class="primary">Add folder</button>
+      <p class="muted" id="repoCount"></p>
+    </div>
+
+    <div class="pane" data-pane="open">
+      <label class="card">Open tasks in <select id="browser"></select></label>
+      <div class="card">
+        <label for="agent">In herdr, start</label>
+        <select id="agent"><option value="claude">Claude Code</option><option value="codex">Codex</option><option value="none">Just a terminal</option></select>
+        <p class="muted" id="herdrState"></p>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="account">
+      <div class="card">
+        <p class="muted" id="account"></p>
+        <button id="signOut" type="button" class="outline">Sign out</button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="general">
+      <label class="card">Display <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match Windows</option></select></label>
+      <label class="card">Layout <select id="layout"><option value="full">Full widget</option><option value="island">Island</option></select></label>
+      <label class="check"><input type="checkbox" id="toasts"> Windows toasts for review requests</label>
+      <p class="muted">Ctrl+Alt+N shows or hides the widget.</p>
+      <div class="card">
+        <h3>Uninstall</h3>
+        <button id="uninstall" type="button" class="outline danger">Uninstall NotiBai…</button>
+        <div id="confirmUninstall" hidden>
+          <label class="check"><input type="checkbox" id="wipe"> Also delete my saved sign-in and settings, even if I cancel the uninstaller</label>
+          <p class="muted">NotiBai closes and the Windows uninstaller opens. Your clones and worktrees are kept.</p>
+          <div class="actions"><button id="cancelUninstall" type="button">Cancel</button><button id="doUninstall" type="button" class="danger">Uninstall</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="chooser" role="dialog" aria-label="Choose a browser" hidden>
+    <h3>Which browser is signed in to your GitHub?</h3>
+    <p class="muted">Asked once. You can change it in Settings.</p>
+    <div id="choices"></div>
+    <button id="cancelOpen" class="outline">Cancel</button>
+  </div>
+
+  <footer>
+    <span id="status"></span>
+    <button id="refresh" class="link">Refresh</button>
+    <button id="restore" class="link">Restore all</button>
+  </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

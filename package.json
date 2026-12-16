@@ -1,0 +1,14 @@
+{
+  "name": "notibai",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "worker": "go build -C worker -o ../src-tauri/binaries/notibai-worker-x86_64-pc-windows-msvc.exe .",
+    "test": "go test -C worker ./...",
+    "dev": "npm run worker && tauri dev",
+    "build": "npm run worker && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

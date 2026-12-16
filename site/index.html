@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NotiBai: your GitHub focus widget for Windows</title>
+  <meta name="description" content="A small Windows widget that shows the GitHub tasks for the projects on your computer.">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap bar">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"> NotiBai</a>
+    <a href="https://github.com/rocketpuncher1000/notibai">GitHub</a>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <h1>Your buddy for what’s next.</h1>
+      <p class="lead">NotiBai is a small Windows widget that puts the GitHub work for the projects on your computer in front of you, and keeps the rest out of the way.</p>
+      <img class="island" src="assets/island.png" width="380" height="56" alt="The island layout showing one review request">
+      <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe">Download for Windows</a></p>
+      <p class="small">64-bit. Also for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a>. Pilot release: the installer is not code-signed yet, so Windows may warn you.</p>
+    </section>
+
+    <section class="wrap cards">
+      <article><h2>Focus on what’s cloned</h2><p>Review requests, your branch, mentions and assignments from local projects. Everything else waits in its own tab.</p></article>
+      <article><h2>Two sizes</h2><p>A one-task island, or the full list. Dark or light, always on top, one shortcut to hide.</p></article>
+      <article><h2>Jump into herdr</h2><p>Open a task in its own space with your coding agent waiting. Nothing is sent until you send it.</p></article>
+    </section>
+
+    <section class="wrap shots">
+      <img src="assets/full.png" width="340" height="500" alt="The full widget in the dark theme">
+      <img src="assets/light.png" width="340" height="500" alt="The full widget in the light theme">
+    </section>
+
+    <section class="wrap">
+      <h2>What you need</h2>
+      <ul>
+        <li>Windows 10 or 11, and a GitHub account</li>
+        <li><a href="https://git-scm.com/downloads">Git</a></li>
+        <li><a href="https://herdr.dev">herdr</a>, to open tasks with a coding agent</li>
+        <li>Optional: GitHub CLI for one-click sign-in, and Claude Code or Codex</li>
+      </ul>
+      <h2>Your data</h2>
+      <p>No analytics and no NotiBai server. Your settings stay on your computer, and the app talks to GitHub.</p>
+    </section>
+  </main>
+
+  <footer class="wrap small">Pilot software, provided as is. Screenshots show sample data. Linux support is planned.</footer>
+</body>
+</html>
