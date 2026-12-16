@@ -9,13 +9,14 @@ nav a:last-child { padding: 6px 15px; border: 1px solid #404145; border-radius: 
 a:hover { color: white; text-decoration: underline; }
 :focus-visible { outline: 3px solid white; outline-offset: 4px; }
 main section { padding: clamp(48px, 6vw, 84px) 0; }
+.hero { text-align: left; }
 .hero, .setup { display: grid; grid-template-columns: 46% 50%; gap: 4%; align-items: center; }
 .label { display: flex; align-items: center; gap: 10px; color: var(--accent); font: 600 12px/1.5 Consolas, monospace; text-transform: uppercase; letter-spacing: .12em; }
 .label::before { content: ""; width: 21px; height: 2px; background: currentColor; }
 h1 { font-size: clamp(48px, 6vw, 78px); letter-spacing: -.06em; line-height: 1.01; margin: 22px 0; }
 em { font-family: Georgia, serif; color: var(--accent); font-weight: 400; letter-spacing: -.055em; }
 .lead, article p, .setup { color: #b7bac4; }
-.lead { max-width: 460px; font-size: 18px; margin-bottom: 30px; }
+.lead { max-width: 460px; font-size: 18px; margin: 0 0 30px; }
 .button { text-decoration: none; display: inline-flex; align-items: center; gap: 12px; padding: 15px 24px; border-radius: 12px; background: var(--accent); color: #111; font-weight: 700; }
 .button:hover { background: #ffcd66; color: #111; text-decoration: none; }
 .small a { color: #ddd; text-underline-offset: 3px; }
