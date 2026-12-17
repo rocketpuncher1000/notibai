@@ -105,6 +105,7 @@
     <section id="help">
       <h2>Troubleshooting</h2>
       <p><b>Focus is empty:</b> add the folder that holds your clone in Settings, Projects.</p>
+      <p><b>&ldquo;Could not connect to GitHub&rdquo;, &ldquo;took too long to answer&rdquo; or &ldquo;could not find GitHub on the network&rdquo;:</b> NotiBai sent its request but got no answer, so the problem is the connection between this computer and GitHub. Check that you are online and that github.com opens in a browser, then check any VPN, proxy, firewall or antivirus. NotiBai tries again every minute, and the message goes away on its own once GitHub answers. If github.com works in your browser but NotiBai still cannot connect, it is usually a company proxy or a security program. A &ldquo;secure connection&rdquo; message points to a proxy or a wrong date and time. If GitHub is down, <a href="https://www.githubstatus.com">githubstatus.com</a> will say so.</p>
       <p><b>No sound:</b> the ping uses the Windows notification sound, so check that it is not set to None in Sound settings, and that Windows is not on Do Not Disturb. The first sync after NotiBai starts is always silent.</p>
       <p><b>A repository went quiet:</b> you may have muted it. Check Settings, Projects, Muted repositories.</p>
       <p><b>No TODOs show up:</b> tick TODOs on the folder, check out a feature branch (not main or master) and make sure a pull request exists for it, since notes appear on the &ldquo;Your branch&rdquo; row.</p>

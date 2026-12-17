@@ -45,7 +45,7 @@ func postForm(ctx context.Context, path string, form url.Values, out any) error 
 	req.Header.Set("User-Agent", "notibai")
 	res, err := (&http.Client{Timeout: 20 * time.Second}).Do(req)
 	if err != nil {
-		return fmt.Errorf("Could not reach GitHub: %w", err)
+		return reachError(err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {

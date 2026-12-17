@@ -64,7 +64,7 @@ var errExpired = errors.New("GitHub no longer accepts this sign-in. Sign out and
 func (c *Client) Verify(ctx context.Context) error {
 	res, err := c.do(ctx, "GET", api+"/user", nil, nil)
 	if err != nil {
-		return fmt.Errorf("Could not reach GitHub: %w", err)
+		return reachError(err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
@@ -154,7 +154,7 @@ func (c *Client) search(ctx context.Context) ([]Task, string, error) {
 	}
 	res, err := c.do(ctx, "POST", api+"/graphql", bytes.NewReader(body), nil)
 	if err != nil {
-		return nil, "", fmt.Errorf("Could not reach GitHub: %w", err)
+		return nil, "", reachError(err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusUnauthorized {
@@ -219,7 +219,7 @@ func (c *Client) notifications(ctx context.Context) error {
 	}
 	res, err := c.do(ctx, "GET", api+"/notifications?per_page=50", nil, hdr)
 	if err != nil {
-		return fmt.Errorf("Could not reach GitHub: %w", err)
+		return reachError(err)
 	}
 	defer res.Body.Close()
 	if s, err := strconv.Atoi(res.Header.Get("X-Poll-Interval")); err == nil {
