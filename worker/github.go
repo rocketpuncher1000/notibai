@@ -29,6 +29,7 @@ type Result struct {
 	Errors   []string
 	OK       bool // false when the task list should not replace the previous one
 	Expired  bool // GitHub no longer accepts the token
+	Limited  bool // there was more than one sync reads
 	Interval time.Duration
 }
 
@@ -39,6 +40,7 @@ type Client struct {
 	lastModified string
 	notes        []Task
 	pollEvery    time.Duration
+	moreNotes    bool
 	NewPRs       []string // owner/repo of cloned repositories to look for new pull requests in; empty turns it off
 }
 
@@ -98,7 +100,7 @@ func (c *Client) Fetch(ctx context.Context) Result {
 			return Result{Errors: []string{err.Error()}, Interval: time.Minute, Expired: errors.Is(err, errExpired)}
 		}
 	}
-	tasks, warn, err := c.search(ctx)
+	tasks, warn, limited, err := c.search(ctx)
 	if err != nil {
 		r.OK = false
 		r.Expired = errors.Is(err, errExpired)
@@ -114,22 +116,47 @@ func (c *Client) Fetch(ctx context.Context) Result {
 		r.Errors = append(r.Errors, err.Error())
 	}
 	r.Tasks = append(tasks, c.notes...)
+	r.Limited = limited || c.moreNotes
 	r.Interval = c.pollEvery
 	return r
 }
 
-const query = `query($review:String!,$assigned:String!,$mentioned:String!,$authored:String!){
- review: search(query:$review,type:ISSUE,first:50){nodes{...t}}
- assigned: search(query:$assigned,type:ISSUE,first:50){nodes{...t}}
- mentioned: search(query:$mentioned,type:ISSUE,first:50){nodes{...t}}
- authored: search(query:$authored,type:ISSUE,first:50){nodes{...t}}
-}
-fragment t on SearchResultItem{
+// Each search and the notification list are read page by page, up to a cap
+// that keeps one sync cheap. Reaching a cap is reported, never silent.
+const (
+	maxSearchPages = 4 // of 50 results
+	maxNotePages   = 6 // of 50 notifications
+)
+
+const taskFields = `fragment t on SearchResultItem{
  ... on Issue{url title updatedAt repository{nameWithOwner}}
  ... on PullRequest{url title updatedAt repository{nameWithOwner} headRefName headRepository{nameWithOwner}
   files(first:100){nodes{path}}
   commits(last:1){nodes{commit{statusCheckRollup{state}}}}}
 }`
+
+const page = `{nodes{...t} pageInfo{hasNextPage endCursor}}`
+
+const query = `query($review:String!,$assigned:String!,$mentioned:String!,$authored:String!){
+ review: search(query:$review,type:ISSUE,first:50)` + page + `
+ assigned: search(query:$assigned,type:ISSUE,first:50)` + page + `
+ mentioned: search(query:$mentioned,type:ISSUE,first:50)` + page + `
+ authored: search(query:$authored,type:ISSUE,first:50)` + page + `
+}
+` + taskFields
+
+const moreQuery = `query($q:String!,$after:String!){
+ search: search(query:$q,type:ISSUE,first:50,after:$after)` + page + `
+}
+` + taskFields
+
+type searchPage struct {
+	Nodes    []node
+	PageInfo struct {
+		HasNextPage bool
+		EndCursor   string
+	}
+}
 
 type node struct {
 	URL, Title     string
@@ -147,13 +174,51 @@ type node struct {
 	}
 }
 
-func (c *Client) search(ctx context.Context) ([]Task, string, error) {
-	body, err := json.Marshal(map[string]any{"query": query, "variables": map[string]string{
-		"review":    "is:open is:pr archived:false review-requested:@me",
-		"assigned":  "is:open archived:false assignee:@me",
-		"mentioned": "is:open archived:false mentions:@me",
-		"authored":  "is:open is:pr archived:false author:@me",
-	}})
+// search returns every page of the four searches. limited means a cap cut one short.
+func (c *Client) search(ctx context.Context) (tasks []Task, warn string, limited bool, err error) {
+	// Newest first, so a cap drops the stalest results.
+	queries := map[string]string{
+		"review":    "is:open is:pr archived:false review-requested:@me sort:updated-desc",
+		"assigned":  "is:open archived:false assignee:@me sort:updated-desc",
+		"mentioned": "is:open archived:false mentions:@me sort:updated-desc",
+		"authored":  "is:open is:pr archived:false author:@me sort:updated-desc",
+	}
+	first, warn, err := c.graphql(ctx, query, queries)
+	if err != nil {
+		return nil, "", false, err
+	}
+	for _, source := range []string{"review", "assigned", "mentioned", "authored"} {
+		s := first[source]
+		if s == nil {
+			return nil, "", false, fmt.Errorf("GitHub search failed: %s", warn)
+		}
+		for pages := 1; ; pages++ {
+			tasks = appendTasks(tasks, source, s.Nodes)
+			if !s.PageInfo.HasNextPage {
+				break
+			}
+			if pages == maxSearchPages {
+				limited = true
+				break
+			}
+			next, w, err := c.graphql(ctx, moreQuery, map[string]string{"q": queries[source], "after": s.PageInfo.EndCursor})
+			if err != nil {
+				return nil, "", false, err
+			}
+			if s = next["search"]; s == nil {
+				return nil, "", false, fmt.Errorf("GitHub search failed: %s", w)
+			}
+			if w != "" {
+				warn = w
+			}
+		}
+	}
+	return tasks, warn, limited, nil
+}
+
+// graphql runs a search query. warn carries errors that came with partial data.
+func (c *Client) graphql(ctx context.Context, q string, vars map[string]string) (map[string]*searchPage, string, error) {
+	body, err := json.Marshal(map[string]any{"query": q, "variables": vars})
 	if err != nil {
 		return nil, "", err
 	}
@@ -169,7 +234,7 @@ func (c *Client) search(ctx context.Context) ([]Task, string, error) {
 		return nil, "", fmt.Errorf("GitHub search failed (%s).", res.Status)
 	}
 	var out struct {
-		Data   map[string]*struct{ Nodes []node }
+		Data   map[string]*searchPage
 		Errors []struct{ Message string }
 	}
 	if err := json.NewDecoder(res.Body).Decode(&out); err != nil {
@@ -179,32 +244,29 @@ func (c *Client) search(ctx context.Context) ([]Task, string, error) {
 	if len(out.Errors) > 0 {
 		warn = out.Errors[0].Message
 	}
-	var tasks []Task
-	for _, source := range []string{"review", "assigned", "mentioned", "authored"} {
-		s := out.Data[source]
-		if s == nil {
-			return nil, "", fmt.Errorf("GitHub search failed: %s", warn)
+	return out.Data, warn, nil
+}
+
+func appendTasks(tasks []Task, source string, nodes []node) []Task {
+	for _, n := range nodes {
+		if n.URL == "" {
+			continue // hidden from this token, for example by organization SSO
 		}
-		for _, n := range s.Nodes {
-			if n.URL == "" {
-				continue // hidden from this token, for example by organization SSO
-			}
-			t := Task{URL: n.URL, Title: n.Title, Repo: n.Repository.NameWithOwner, Updated: n.UpdatedAt, Source: source, Branch: n.HeadRefName}
-			if n.HeadRepository != nil {
-				t.HeadRepo = n.HeadRepository.NameWithOwner
-			}
-			if n.Files != nil {
-				for _, f := range n.Files.Nodes {
-					t.Files = append(t.Files, f.Path)
-				}
-			}
-			if len(n.Commits.Nodes) > 0 && n.Commits.Nodes[0].Commit.StatusCheckRollup != nil {
-				t.Checks = n.Commits.Nodes[0].Commit.StatusCheckRollup.State
-			}
-			tasks = append(tasks, t)
+		t := Task{URL: n.URL, Title: n.Title, Repo: n.Repository.NameWithOwner, Updated: n.UpdatedAt, Source: source, Branch: n.HeadRefName}
+		if n.HeadRepository != nil {
+			t.HeadRepo = n.HeadRepository.NameWithOwner
 		}
+		if n.Files != nil {
+			for _, f := range n.Files.Nodes {
+				t.Files = append(t.Files, f.Path)
+			}
+		}
+		if len(n.Commits.Nodes) > 0 && n.Commits.Nodes[0].Commit.StatusCheckRollup != nil {
+			t.Checks = n.Commits.Nodes[0].Commit.StatusCheckRollup.State
+		}
+		tasks = append(tasks, t)
 	}
-	return tasks, warn, nil
+	return tasks
 }
 
 type notification struct {
@@ -222,33 +284,52 @@ func (c *Client) notifications(ctx context.Context) error {
 	if c.lastModified != "" {
 		hdr["If-Modified-Since"] = c.lastModified
 	}
-	res, err := c.do(ctx, "GET", api+"/notifications?per_page=50", nil, hdr)
-	if err != nil {
-		return reachError(err)
+	var notes []Task
+	modified := ""
+	url := api + "/notifications?per_page=50"
+	for pages := 1; url != ""; pages++ {
+		res, err := c.do(ctx, "GET", url, nil, hdr)
+		if err != nil {
+			return reachError(err)
+		}
+		if pages == 1 {
+			if s, err := strconv.Atoi(res.Header.Get("X-Poll-Interval")); err == nil {
+				c.pollEvery = max(time.Duration(s)*time.Second, time.Minute)
+			}
+			if res.StatusCode == http.StatusNotModified {
+				res.Body.Close()
+				return nil
+			}
+			modified = res.Header.Get("Last-Modified")
+			hdr = nil // later pages are always fetched in full
+		}
+		var list []notification
+		if res.StatusCode != http.StatusOK {
+			err = fmt.Errorf("Notifications unavailable (%s). The token needs the notifications or repo scope.", res.Status)
+		} else {
+			err = json.NewDecoder(res.Body).Decode(&list)
+		}
+		res.Body.Close()
+		if err != nil {
+			return err // keep the previous list and ask again next time
+		}
+		notes = appendNotes(notes, list)
+		url = nextPage(res.Header.Get("Link"))
+		if pages == maxNotePages {
+			break
+		}
 	}
-	defer res.Body.Close()
-	if s, err := strconv.Atoi(res.Header.Get("X-Poll-Interval")); err == nil {
-		c.pollEvery = max(time.Duration(s)*time.Second, time.Minute)
-	}
-	switch res.StatusCode {
-	case http.StatusNotModified:
-		return nil
-	case http.StatusOK:
-	default:
-		return fmt.Errorf("Notifications unavailable (%s). The token needs the notifications or repo scope.", res.Status)
-	}
-	var list []notification
-	if err := json.NewDecoder(res.Body).Decode(&list); err != nil {
-		return err
-	}
-	c.lastModified = res.Header.Get("Last-Modified")
-	c.notes = c.notes[:0:0]
+	c.notes, c.lastModified, c.moreNotes = notes, modified, url != ""
+	return nil
+}
+
+func appendNotes(notes []Task, list []notification) []Task {
 	for _, n := range list {
 		source := "notification"
 		if n.Reason == "mention" || n.Reason == "team_mention" {
 			source = "mentioned"
 		}
-		c.notes = append(c.notes, Task{
+		notes = append(notes, Task{
 			URL:     webURL(n.Subject.URL, n.Repository.HTMLURL),
 			Title:   n.Subject.Title,
 			Repo:    n.Repository.FullName,
@@ -256,7 +337,20 @@ func (c *Client) notifications(ctx context.Context) error {
 			Source:  source,
 		})
 	}
-	return nil
+	return notes
+}
+
+// nextPage reads the "next" address from a Link header. Only API addresses are
+// followed, so the token is never sent anywhere else.
+func nextPage(link string) string {
+	for _, part := range strings.Split(link, ",") {
+		u, rel, ok := strings.Cut(strings.TrimSpace(part), ";")
+		u = strings.Trim(u, "<>")
+		if ok && strings.Contains(rel, `rel="next"`) && strings.HasPrefix(u, api+"/") {
+			return u
+		}
+	}
+	return ""
 }
 
 // webURL turns an API subject URL into the page a person can open.

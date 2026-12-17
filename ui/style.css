@@ -183,3 +183,5 @@ footer { display: flex; align-items: center; gap: 8px; padding: 4px 8px 6px 16px
 #refresh[data-busy] svg { animation: spin 1s linear infinite; }
 .danger:not(:disabled), .actions button.danger { color: var(--coral); border-color: var(--coral); }
 #confirmUninstall { display: flex; flex-direction: column; gap: 6px; }
+
+.clone { font: 11px Consolas, monospace; color: var(--sea); overflow-wrap: anywhere; }

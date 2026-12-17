@@ -2,6 +2,20 @@
 
 What is built is described in `README.md`. This file keeps plans that are not built yet, and the reasoning behind them.
 
+## Suggested roadmap
+
+From a comparison with similar tools (2026-12-17). NotiBai's difference is ranking by what is cloned and checked out, so work that protects that comes first. A new feature should help choose or start the next task.
+
+1. **One-click sign-in.** *In progress:* the flow copies the code and opens GitHub. The client ID is built in (`worker/auth.go`). It still needs a real sign-in test, including notifications and token renewal.
+2. **Do not miss tasks.** *Built:* searches and notifications are read page by page, up to 200 per search and 300 notifications, with a message when there is more. Needs a test on an account with more than 50.
+3. **Safe to install and reuse.** *License added:* Apache-2.0. *Still to do:* code signing (put off for now; SignPath Foundation offers free signing to qualifying open-source projects) and a list of third-party licenses to ship with the installer.
+4. *Built:* **Clone status line** in a task's `...` menu, for example `feat/login · 2 ahead · 5 behind · 3 uncommitted`, so it is clear whether work can start right away. Later, if testers ask: the last three commits and an "Open history" action in an existing tool. No built-in commit graph.
+5. **More "Open in" targets:** *Built from their docs, not yet tried with the real apps:* VS Code and Orca (`worker/openin.go`).
+6. **Test with about five developers.** Did Focus show the right thing, and what did they still check on GitHub?
+7. **Later:** Linux, then GitLab, if testers ask.
+
+Not planned: multi-column dashboards and built-in code review.
+
 ## Local code context (Tree-sitter idea)
 
 The original plan, from an earlier design chat:

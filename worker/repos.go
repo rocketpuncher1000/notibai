@@ -19,6 +19,7 @@ type Repo struct {
 	Slugs        []string // lower-case owner/repo, one per GitHub remote
 	Changed      []string // files with uncommitted or unpushed changes; filled during a sync, names only
 	Todos        []Todo   // TODO notes in lines added on this branch; only where scanning is turned on
+	Status       *CloneStatus
 }
 
 const maxDepth = 6

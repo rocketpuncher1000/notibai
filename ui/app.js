@@ -212,6 +212,11 @@ function card(item) {
   if (expanded) {
     const menu = el('div', 'menu');
     menu.append(el('p', 'why', item.why));
+    if (item.clone) {
+      const line = el('p', 'clone', cloneLine(item.clone));
+      line.title = `Your clone at ${item.path}\nAhead and behind are as of your last fetch.`;
+      menu.append(line);
+    }
     if (item.overlap?.length) {
       const files = el('p', 'files');
       files.append(el('b', '', 'Also changed by you, not pushed yet'), item.overlap.slice(0, 4).join('\n'));
@@ -243,14 +248,25 @@ function card(item) {
     );
     actions.lastChild.title = 'Hide everything from ' + item.repo;
     menu.append(actions);
-    if (state.herdr) {
-      const go = button('Open in herdr', 'primary', () => send('herdr', { id: item.id }));
+    for (const tool of state.tools) {
+      const go = button('Open in ' + tool.name, tool.id === state.tool ? 'primary' : 'outline', () => send('openIn', { id: item.id, tool: tool.id }));
       go.title = item.path || 'No local clone found yet';
       menu.append(go);
     }
     li.append(menu);
   }
   return li;
+}
+
+// "feat/login · 2 ahead · 5 behind · 3 uncommitted"
+function cloneLine(clone) {
+  const parts = [clone.branch || 'detached HEAD'];
+  if (clone.ahead) parts.push(`${clone.ahead} ahead`);
+  if (clone.behind) parts.push(`${clone.behind} behind`);
+  if (clone.uncommitted) parts.push(`${clone.uncommitted} uncommitted`);
+  if (clone.branch && !clone.upstream) parts.push('no upstream');
+  else if (parts.length === 1 && clone.upstream) parts.push('up to date');
+  return parts.join(' · ');
 }
 
 function emptyState() {
@@ -327,6 +343,7 @@ function renderList() {
     }
     if (tab === 'uncloned') rows.unshift(el('li', 'hint', 'These repositories are not cloned on this computer, so they are kept out of Focus.'));
   }
+  if (state.limited) rows.push(el('li', 'hint', 'GitHub has more than NotiBai reads at once. Older items are not shown here.'));
   $('items').replaceChildren(...rows);
   $('items').scrollTop = scroll;
 
@@ -500,7 +517,12 @@ function renderIsland() {
   $('grip').className = tone ? 'tone-' + tone : '';
   $('next').hidden = tasks.length < 2 || !!spot;
   $('next').textContent = `${nowIndex + 1}/${tasks.length}`;
-  $('islandHerdr').hidden = !item || !state.herdr;
+  const chosen = state.tools.find((t) => t.id === state.tool);
+  $('islandHerdr').hidden = !item || !chosen;
+  if (chosen) {
+    $('islandHerdr').title = 'Open in ' + chosen.name;
+    $('islandHerdr').setAttribute('aria-label', 'Open in ' + chosen.name);
+  }
 }
 
 function renderWelcome() {
@@ -623,9 +645,14 @@ function fillSettings() {
   $('popup').checked = state.popup;
   $('newPrs').checked = state.newPrs;
   $('agent').value = state.agent;
-  $('herdrState').textContent = state.herdr
-    ? 'herdr found. Use ⋯ on a task.'
-    : 'herdr not found. Install it to see “Open in herdr”.';
+  if (document.activeElement !== $('tool')) {
+    $('tool').replaceChildren(...state.tools.map((t) => new Option(t.name, t.id)));
+    $('tool').value = state.tool;
+  }
+  $('tool').disabled = !state.tools.length;
+  $('toolState').textContent = state.tools.length
+    ? 'Use ⋯ on a task to open it. VS Code does not start an agent for you.'
+    : 'None of herdr, VS Code or Orca was found. For Orca, register its command in Orca under Settings, General, Orca CLI, then restart NotiBai.';
 }
 
 let section = 'folders';
@@ -741,7 +768,8 @@ $('island').addEventListener('dblclick', (e) => { if (!e.target.closest('button'
 document.querySelector('#panel > header').addEventListener('dblclick', (e) => {
   if (!e.target.closest('button') && !$('retract').hidden) choose('island');
 });
-$('islandHerdr').addEventListener('click', () => send('herdr', { id: $('now').dataset.id }));
+$('islandHerdr').addEventListener('click', () => send('openIn', { id: $('now').dataset.id }));
+$('tool').addEventListener('change', (e) => send('setTool', { tool: e.target.value }));
 $('agree').addEventListener('change', (e) => { $('accept').disabled = !e.target.checked; });
 $('accept').addEventListener('click', () => send('accept'));
 $('recheck').addEventListener('click', () => send('recheck'));

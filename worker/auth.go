@@ -13,9 +13,11 @@ import (
 	"time"
 )
 
-// defaultClientID can be set at build time with -ldflags "-X main.defaultClientID=...".
-// A client ID is public; the device flow uses no client secret.
-var defaultClientID string
+// defaultClientID is NotiBai's OAuth app, so people sign in without setting anything up.
+// A client ID is public; the device flow uses no client secret, and none belongs here.
+// A build can override it with
+// -ldflags "-X main.defaultClientID=...".
+var defaultClientID = "Ov23liUDNu470eP3lmrJ"
 
 var webBase = "https://github.com"
 

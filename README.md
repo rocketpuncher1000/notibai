@@ -22,7 +22,7 @@ Pushing a `v*` tag builds x64, x86 and ARM64 installers and attaches them to a G
 
 1. Sign in, one of three ways:
    - **GitHub CLI:** if `gh auth login` is done, choose "Use my GitHub CLI sign-in".
-   - **Sign in with GitHub:** register an OAuth app once (GitHub Settings, Developer settings, OAuth Apps), turn on Device Flow, and paste its client ID. To bake the ID into a build, add `-ldflags "-X main.defaultClientID=..."` to the `worker` script.
+   - **Sign in with GitHub:** the code is copied and GitHub opens; paste it and choose Authorize. The OAuth client ID is built in (`worker/auth.go`).
    - **Token:** a classic token with the `repo` and `notifications` scopes.
 2. In Settings, add the folders that hold your clones.
 3. Click a task and choose the browser profile signed in to your account.
@@ -34,6 +34,15 @@ Pushing a `v*` tag builds x64, x86 and ARM64 installers and attaches them to a G
 With [herdr](https://herdr.dev) installed, the menu on a cloned task has **Open in herdr**. It opens a workspace for the task (a separate git worktree for a pull request), starts the agent chosen in Settings and types the task link without sending it. No agent is started for a pull request unless its branch is known to be in the same repository.
 
 With the herdr desktop app, the link is copied to the clipboard for you to paste, and pull request worktrees are made in `%LOCALAPPDATA%\NotiBai-worktrees`. Without the app, the terminal `herdr` is used.
+
+## Open in VS Code or Orca
+
+- **VS Code:** opens the clone, or a worktree for a pull request, and copies the task link. No agent is started.
+- **Orca:** register its command first (Orca, Settings, General, Orca CLI). Each issue or pull request gets its own Orca worktree, reopened on the next click, with the agent chosen in Settings and no prompt sent.
+
+## Clone status
+
+A task from a cloned repository shows its clone in the `...` menu, for example `feat/login · 2 ahead · 5 behind · 3 uncommitted`. Ahead and behind are as of your last fetch; NotiBai does not fetch to show them.
 
 ## Layouts
 
@@ -75,7 +84,11 @@ Settings are saved in `%APPDATA%\NotiBai\config.json`. The token is saved in Win
 ## Limits
 
 - Updates arrive about once a minute.
-- Only the first 50 results of each search and 50 notifications are read.
+- One sync reads up to 200 results of each search and 300 notifications, newest first. The widget says so when there is more.
 - Changed-file overlap looks at the first 100 files of a pull request, and at uncommitted changes plus commits ahead of the upstream branch.
 - TODO notes are found by plain text match on added lines, so a `TODO` inside a string also counts. Only the "Your branch" row shows them, so a checked-out branch with no open pull request shows nothing. Up to 50 notes per clone.
 - Not built yet: parsing code with Tree-sitter. See `ROADMAP.md` for why it is not planned.
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 rocketpuncher1000.

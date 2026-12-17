@@ -16,21 +16,22 @@ const (
 
 // Item is a ranked task as the UI shows it.
 type Item struct {
-	ID      string    `json:"id"`
-	URL     string    `json:"url"`
-	Title   string    `json:"title"`
-	Repo    string    `json:"repo"`
-	Reason  string    `json:"reason"`
-	Why     string    `json:"why"`
-	Kind    string    `json:"kind"` // review, branch, mention, assigned, mine, local or rest; picks the icon
-	Rank    int       `json:"rank"`
-	Local   bool      `json:"local"`
-	Failing bool      `json:"failing"`
-	Pinned  bool      `json:"pinned"`
-	Updated time.Time `json:"updated"`
-	Path    string    `json:"path"`    // local clone, if any
-	Overlap []string  `json:"overlap"` // files this pull request changes that you also changed locally
-	Todos   []Todo    `json:"todos"`   // notes you left on this branch; informational, never changes the rank
+	ID      string       `json:"id"`
+	URL     string       `json:"url"`
+	Title   string       `json:"title"`
+	Repo    string       `json:"repo"`
+	Reason  string       `json:"reason"`
+	Why     string       `json:"why"`
+	Kind    string       `json:"kind"` // review, branch, mention, assigned, mine, local or rest; picks the icon
+	Rank    int          `json:"rank"`
+	Local   bool         `json:"local"`
+	Failing bool         `json:"failing"`
+	Pinned  bool         `json:"pinned"`
+	Updated time.Time    `json:"updated"`
+	Path    string       `json:"path"`    // local clone, if any
+	Overlap []string     `json:"overlap"` // files this pull request changes that you also changed locally
+	Clone   *CloneStatus `json:"clone"`
+	Todos   []Todo       `json:"todos"` // notes you left on this branch; informational, never changes the rank
 
 	branch   string
 	headRepo string
@@ -148,8 +149,13 @@ func Rank(tasks []Task, repos []Repo) []Item {
 		byURL[it.ID] = best
 	}
 
+	status := map[string]*CloneStatus{}
+	for _, r := range repos {
+		status[r.Path] = r.Status
+	}
 	items := make([]Item, 0, len(byURL))
 	for _, it := range byURL {
+		it.Clone = status[it.Path]
 		items = append(items, it)
 	}
 	sort.Slice(items, func(i, j int) bool {

@@ -20,6 +20,7 @@ type Config struct {
 	ClientID  string               `json:"clientId"`
 	Agent     string               `json:"agent"`      // started in herdr; "none" for a plain terminal
 	Spaces    map[string]string    `json:"workspaces"` // task to herdr workspace
+	Tool      string               `json:"tool"`       // used by the island's open button
 	Terms     int                  `json:"terms"`      // version of the terms accepted
 	ToastsOff bool                 `json:"toastsOff"`
 	SoundOff  bool                 `json:"soundOff"`  // no ping for new tasks

@@ -37,8 +37,8 @@
           <tr><td>Windows 10 or 11</td><td>Required</td><td>NotiBai is Windows only for now.</td></tr>
           <tr><td>GitHub account</td><td>Required</td><td>Your tasks come from here.</td></tr>
           <tr><td><a href="https://git-scm.com/downloads">Git</a></td><td>Required</td><td>Finds your local clones and checked-out branches.</td></tr>
-          <tr><td><a href="https://herdr.dev">herdr</a></td><td>For “Open in herdr”</td><td>Opens a task in its own space.</td></tr>
-          <tr><td>Claude Code or Codex</td><td>Optional</td><td>The coding agent herdr starts.</td></tr>
+          <tr><td><a href="https://herdr.dev">herdr</a>, <a href="https://code.visualstudio.com">VS Code</a> or <a href="https://orca.dev">Orca</a></td><td>To open tasks</td><td>Where a task opens. For Orca, register its command under Settings, General, Orca CLI.</td></tr>
+          <tr><td>Claude Code or Codex</td><td>Optional</td><td>The coding agent herdr or Orca starts.</td></tr>
           <tr><td><a href="https://cli.github.com">GitHub CLI</a></td><td>Optional</td><td>One-click sign-in.</td></tr>
         </tbody>
       </table>
@@ -58,7 +58,7 @@
           <ul>
             <li><i>GitHub CLI:</i> run <code>gh auth login</code> once, then choose “Use my GitHub CLI sign-in”.</li>
             <li><i>Token:</i> on GitHub, open Settings, Developer settings, Personal access tokens, Tokens (classic). Create one with the <code>repo</code> and <code>notifications</code> scopes and paste it into NotiBai only.</li>
-            <li><i>Sign in with GitHub:</i> needs the client ID of an OAuth app with Device Flow turned on.</li>
+            <li><i>Sign in with GitHub:</i> NotiBai copies a code and opens GitHub. Paste it and choose Authorize.</li>
           </ul>
         </li>
         <li><b>Add your project folders</b> in Settings, Projects. Every clone inside them is found.</li>
@@ -103,14 +103,17 @@
       <h3>Open a task</h3>
       <ul>
         <li>In your chosen browser profile.</li>
+        <li>Before opening, the task menu shows your clone’s branch, commits ahead and behind, and uncommitted files.</li>
+        <li>In VS Code, with the task link copied to paste into your agent.</li>
+        <li>In Orca, as its own worktree with your agent.</li>
         <li>In herdr, as its own space with your agent. With the herdr desktop app the task link is copied, so you paste it with Ctrl+V. Pull requests get their own git worktree, and no agent is started for code that may come from a fork.</li>
       </ul>
       <h3>Good to know</h3>
       <ul>
         <li>Updates arrive about once a minute.</li>
-        <li>The first 50 results of each search and 50 notifications are read.</li>
+        <li>One sync reads up to 200 results of each search and 300 notifications, and says so if there is more.</li>
         <li>Works with repositories on github.com only.</li>
-        <li>Linux support is planned. VS Code and Orca support may come later.</li>
+        <li>Linux support is planned.</li>
       </ul>
     </section>
 
@@ -123,11 +126,11 @@
       <p><b>A repository went quiet:</b> you may have muted it. Check Settings, Projects, Muted repositories.</p>
       <p><b>No TODOs show up:</b> tick TODOs on the folder, check out a feature branch (not main or master) and make sure a pull request exists for it, since notes appear on the &ldquo;Your branch&rdquo; row.</p>
       <p><b>A private task shows 404 in the browser:</b> choose the browser profile signed in to the right account, in Settings, Open with.</p>
-      <p><b>No “Open in herdr”:</b> install herdr, then restart NotiBai.</p>
+      <p><b>No “Open in” button:</b> install herdr, VS Code or Orca, then restart NotiBai.</p>
       <p><b>Something else:</b> <a href="https://github.com/rocketpuncher1000/notibai/issues">open an issue</a>. Leave tokens and private repository names out of it.</p>
     </section>
   </main>
 
-  <footer class="wrap small">Pilot software, provided as is.</footer>
+  <footer class="wrap small">Pilot software, provided as is. <a href="https://github.com/rocketpuncher1000/notibai/blob/main/LICENSE">Apache-2.0 license</a>.</footer>
 </body>
 </html>

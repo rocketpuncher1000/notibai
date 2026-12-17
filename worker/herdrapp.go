@@ -36,7 +36,7 @@ func herdrAppPath() string {
 func newHerdrApp(exe string) herdrApp {
 	return herdrApp{
 		pause:     500 * time.Millisecond,
-		worktrees: filepath.Join(os.Getenv("LOCALAPPDATA"), "NotiBai-worktrees"),
+		worktrees: worktreesDir(),
 		run: func(args ...string) ([]byte, error) {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
@@ -59,13 +59,15 @@ func newHerdrApp(exe string) herdrApp {
 			}
 			return cmd.Process.Release()
 		},
-		copy: func(text string) error {
-			cmd := exec.Command("clip")
-			cmd.Stdin = strings.NewReader(text)
-			cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-			return cmd.Run()
-		},
+		copy: copyText,
 	}
+}
+
+func copyText(text string) error {
+	cmd := exec.Command("clip")
+	cmd.Stdin = strings.NewReader(text)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	return cmd.Run()
 }
 
 type space struct{ ID, Name string }

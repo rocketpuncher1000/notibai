@@ -3,7 +3,7 @@ package main
 import "os/exec"
 
 // Bump when the privacy policy or terms in ui/index.html change, so people are asked again.
-const termsVersion = 3
+const termsVersion = 4
 
 type prereq struct {
 	Name     string `json:"name"`
@@ -18,8 +18,8 @@ func prerequisites() []prereq {
 	return []prereq{
 		{"GitHub account", "Your tasks come from here", true, nil},
 		{"Git", "Finds your local clones and branches", true, yes(has("git"))},
-		{"herdr", "For “Open in herdr”", true, yes(herdrAvailable())},
-		{"Claude Code or Codex", "The agent herdr starts", false, yes(has("claude") || has("codex"))},
+		{"herdr, VS Code or Orca", "To open a task in your tool", false, yes(len(installedTools()) > 0)},
+		{"Claude Code or Codex", "The agent herdr or Orca starts", false, yes(has("claude") || has("codex"))},
 		{"GitHub CLI", "One-click sign-in", false, yes(has("gh"))},
 	}
 }

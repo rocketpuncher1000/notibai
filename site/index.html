@@ -34,7 +34,7 @@
   <main>
     <section class="wrap hero">
       <div>
-        <p class="label">GitHub widget for Windows &middot; v0.7</p>
+        <p class="label">GitHub widget for Windows &middot; v0.9</p>
         <h1>Your GitHub<br>work, <em>in focus.</em></h1>
         <p class="lead">NotiBai ranks your reviews, mentions and assignments by what is actually cloned and checked out on your PC, and keeps the next one a glance away.</p>
         <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="#new">See what&rsquo;s new</a></p>
@@ -134,8 +134,8 @@
         </article>
         <article>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
-          <h3>Open a task in herdr</h3>
-          <p>Give each task its own workspace with your coding agent ready, and a separate git worktree for pull requests. You decide when to send the prompt.</p>
+          <h3>Open a task in your tool</h3>
+          <p>Send it to herdr, VS Code or Orca, with a separate git worktree for pull requests. herdr and Orca can have your coding agent ready. You decide what it is asked. VS Code and Orca support is new and experimental.</p>
         </article>
         <article>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8c0 2.2.5 3.8 1.2 5M6.3 6.3C6.1 6.8 6 7.4 6 8c0 7-3 9-3 9h14M10.3 21a1.9 1.9 0 0 0 3.4 0M2 2l20 20"/></svg>
@@ -147,29 +147,30 @@
 
     <section class="wrap gallery" aria-label="Screenshots">
       <figure><img src="assets/grouped.png" width="340" height="500" alt="The full widget on a busy day: tasks grouped under Pinned, Needs your review, On your branches and Mentions and assignments, with a failing CI chip and a file overlap chip."><figcaption><b>Grouped when it gets busy.</b> Headings appear from four tasks up, so a short list stays clean.</figcaption></figure>
-      <figure><img src="assets/menu.png" width="340" height="500" alt="A task menu open, listing TODO and FIXME notes left on the branch, snooze choices, copy link, mute repository and Open in herdr."><figcaption><b>Everything for a task in one menu.</b> Notes you left on the branch, snooze, copy link, mute and herdr.</figcaption></figure>
+      <figure><img src="assets/menu.png" width="340" height="500" alt="A task menu open, listing TODO and FIXME notes left on the branch, snooze choices, copy link, mute repository and Open in herdr."><figcaption><b>Everything for a task in one menu.</b> Notes you left on the branch, snooze, copy link, mute and your tools.</figcaption></figure>
       <figure><img src="assets/light.png" width="340" height="500" alt="The widget in light mode with three tasks."><figcaption><b>Dark, light or match Windows.</b> Every colour keeps at least 4.5:1 contrast.</figcaption></figure>
     </section>
 
     <section class="wrap whatsnew" id="new">
-      <p class="label">What&rsquo;s new in 0.7</p>
-      <h2>Fewer missed pull requests, and updates on request.</h2>
+      <p class="label">What&rsquo;s new in 0.9</p>
+      <h2>Know whether you can start, then start where you like.</h2>
       <div class="split">
         <div>
-          <h3>In 0.7</h3>
+          <h3>New since 0.7</h3>
           <ul class="ticks">
-            <li><b>New pull requests in Local:</b> a pull request nobody has asked you to review still shows up, quietly, if someone else opened it in the last 7 days in a repository you have cloned. No ping, never in Focus. Switch it off in Settings.</li>
-            <li><b>Check for updates</b> in Settings, General. It asks GitHub for the latest release, only when you press it, and links you to the releases page.</li>
-            <li><b>Plain-language connection errors</b> that say what to check, instead of a raw network message.</li>
+            <li><b>Clone status</b> in a task&rsquo;s menu, such as <code>feat/login &middot; 2 ahead &middot; 5 behind &middot; 3 uncommitted</code>. Ahead and behind are as of your last fetch.</li>
+            <li><b>Open in VS Code or Orca</b>, as well as herdr, with a preferred tool in Settings. New and experimental.</li>
+            <li><b>Sign in with GitHub</b> in one click: the code is copied and your browser opens.</li>
+            <li><b>Longer lists:</b> NotiBai reads more than the first page of results, and says so if there is still more.</li>
+            <li><b>Apache-2.0 license.</b></li>
           </ul>
         </div>
         <div>
-          <h3>Added in 0.6</h3>
+          <h3>Added in 0.7</h3>
           <ul class="ticks">
-            <li><b>Ping and pop-up:</b> a sound and a brief island for new tasks that need you, even when the widget is hidden. Switch each off in Settings.</li>
-            <li>Double-click the header to retract to the island, and the island to expand. Drag the island from anywhere.</li>
-            <li><b>Mute a repository</b>, <b>file overlap</b> chips and opt-in <b>branch TODOs</b>.</li>
-            <li>A redesigned list with round badges, one colour per reason, quick actions with Undo and keyboard control.</li>
+            <li><b>New pull requests in Local:</b> recent ones from other people in repositories you have cloned, with no ping.</li>
+            <li><b>Check for updates</b> in Settings, only when you press it.</li>
+            <li><b>Plain-language connection errors</b> that say what to check.</li>
           </ul>
         </div>
       </div>
@@ -181,8 +182,8 @@
       <ul>
         <li>Windows 10 or 11, and a GitHub account</li>
         <li><a href="https://git-scm.com/downloads">Git</a></li>
-        <li><a href="https://herdr.dev">herdr</a>, to open tasks with a coding agent</li>
-        <li>Optional: GitHub CLI for one-click sign-in, and Claude Code or Codex</li>
+        <li>To open tasks in a tool: <a href="https://herdr.dev">herdr</a>, <a href="https://code.visualstudio.com">VS Code</a> or <a href="https://orca.dev">Orca</a></li>
+        <li>Optional: Claude Code or Codex, and GitHub CLI</li>
       </ul>
       <p><a href="docs.html">Read the installation guide</a></p>
       </div>
@@ -196,7 +197,7 @@
       <p class="label">FAQ</p>
       <h2>Quick answers</h2>
       <details><summary>Does NotiBai read my source code?</summary><p>Not by default. It reads git remotes, branch names and the names of files you changed, to match tasks to your clones. If you tick TODOs on a folder in Settings, it also reads the lines you added on your current branch in that folder, on your computer, to find <code>TODO</code> and <code>FIXME</code> notes. Nothing read this way is sent anywhere.</p></details>
-      <details><summary>How do I sign in?</summary><p>Three ways: reuse your GitHub CLI sign-in, paste a classic token with the <code>repo</code> and <code>notifications</code> scopes, or use Device Flow with your own OAuth app. The token is stored in Windows Credential Manager, except with the CLI, where NotiBai does not store it at all.</p></details>
+      <details><summary>How do I sign in?</summary><p>Choose <b>Sign in with GitHub</b>, then paste the copied code in your browser and authorize. You can also reuse your GitHub CLI sign-in, or paste a classic token with the <code>repo</code> and <code>notifications</code> scopes. The token is stored in Windows Credential Manager, except with the CLI, where NotiBai does not store it at all.</p></details>
       <details><summary>Does it work with GitHub Enterprise or GitLab?</summary><p>Not yet. NotiBai works with repositories on github.com only.</p></details>
       <details><summary>Why is my task not in Focus?</summary><p>Focus shows tasks from repositories cloned inside the folders you added in Settings. Add the folder that holds the clone, or look in the Not cloned tab.</p></details>
       <details><summary>Why does Windows warn me about the installer?</summary><p>This pilot build is not code-signed yet, so SmartScreen may stop it. Choose More info, then Run anyway, if you trust the download.</p></details>
@@ -210,6 +211,6 @@
     </section>
   </main>
 
-  <footer class="wrap small">Pilot software, provided as is. Screenshots and the demo use sample data. Linux support is planned. &nbsp;<a href="docs.html">Docs</a> &middot; <a href="https://github.com/rocketpuncher1000/notibai">GitHub</a></footer>
+  <footer class="wrap small">Pilot software, provided as is. <a href="https://github.com/rocketpuncher1000/notibai/blob/main/LICENSE">Apache-2.0 license</a>. Screenshots and the demo use sample data. Linux support is planned. &nbsp;<a href="docs.html">Docs</a> &middot; <a href="https://github.com/rocketpuncher1000/notibai">GitHub</a></footer>
 </body>
 </html>

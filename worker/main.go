@@ -24,6 +24,7 @@ type command struct {
 	ClientID string   `json:"clientId"`
 	On       bool     `json:"on"`
 	Agent    string   `json:"agent"`
+	Tool     string   `json:"tool"`
 	Hours    int      `json:"hours"`   // snooze length
 	Repo     string   `json:"repo"`    // owner/repo to mute or unmute
 	Folder   string   `json:"folder"`  // a folder from Settings, for setTodos
@@ -49,6 +50,7 @@ type app struct {
 	device      *deviceCode // a GitHub sign-in in progress
 	cancelLogin context.CancelFunc
 	logins      chan loginResult
+	limited     bool // GitHub had more than the last sync read
 	hasGh       bool // GitHub CLI is installed
 	retried     bool // one token renewal was tried since the last good sync
 
@@ -128,11 +130,12 @@ func main() {
 			scanTodos[k] = v
 		}
 		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 			defer cancel()
 			refreshBranches(repos)
 			res := gh.Fetch(ctx)
 			refreshChanges(repos, res.Tasks)
+			refreshStatus(repos, res.Tasks)
 			refreshTodos(repos, scanTodos)
 			synced <- syncResult{gen, res, repos}
 		}()
@@ -156,7 +159,7 @@ func main() {
 			a.opening, a.notice = "", d.notice
 			if d.err != nil {
 				a.notice = d.err.Error()
-			} else {
+			} else if d.workspace != "" {
 				a.cfg.Spaces[d.id] = d.workspace
 				a.save()
 			}
@@ -256,19 +259,16 @@ func (a *app) handle(c command, startScan, startSync func()) {
 	case "login":
 		if err := a.login(strings.TrimSpace(c.ClientID)); err != nil {
 			a.err = err.Error()
+			break
 		}
+		// One click: the code is on the clipboard and GitHub's page is open.
+		// If either fails, the code and an open button are still on screen.
+		copyText(a.device.UserCode)
+		a.openLoginPage()
 	case "cancelLogin":
 		a.stopLogin()
 	case "openLogin":
-		if a.device != nil {
-			b := findBrowser(a.browsers, a.cfg.Browser)
-			if b == nil {
-				b = &a.browsers[0]
-			}
-			if err := openURL(*b, a.device.URL); err != nil {
-				a.err = "Could not open the browser: " + err.Error()
-			}
-		}
+		a.openLoginPage()
 	case "signOut":
 		if err := errors.Join(forget(account), forget(refreshAccount)); err != nil {
 			a.err = "Could not remove the saved sign-in: " + err.Error()
@@ -315,8 +315,13 @@ func (a *app) handle(c command, startScan, startSync func()) {
 		}
 	case "cancelOpen":
 		a.pending = ""
-	case "herdr":
-		a.openInHerdr(c.ID)
+	case "openIn":
+		a.openIn(c.ID, c.Tool)
+	case "setTool":
+		if c.Tool != "" && pickTool(c.Tool, installedTools()) == c.Tool {
+			a.cfg.Tool = c.Tool
+			a.save()
+		}
 	case "setAgent":
 		if c.Agent == "claude" || c.Agent == "codex" || c.Agent == "none" {
 			a.cfg.Agent = c.Agent
@@ -527,6 +532,19 @@ func (a *app) login(clientID string) error {
 	return nil
 }
 
+func (a *app) openLoginPage() {
+	if a.device == nil {
+		return
+	}
+	b := findBrowser(a.browsers, a.cfg.Browser)
+	if b == nil {
+		b = &a.browsers[0]
+	}
+	if err := openURL(*b, a.device.URL); err != nil {
+		a.err = "Could not open the browser: " + err.Error()
+	}
+}
+
 func (a *app) stopLogin() {
 	if a.cancelLogin != nil {
 		a.cancelLogin()
@@ -538,7 +556,7 @@ func (a *app) accepted() bool { return a.cfg.Terms == termsVersion }
 
 func (a *app) reset() {
 	a.gen++
-	a.items, a.seen, a.err, a.pending, a.lastSync = nil, nil, "", "", time.Time{}
+	a.items, a.seen, a.err, a.pending, a.lastSync, a.limited = nil, nil, "", "", time.Time{}, false
 }
 
 func (a *app) apply(r syncResult) {
@@ -554,11 +572,13 @@ func (a *app) apply(r syncResult) {
 	for i := range a.repos {
 		if t, ok := took[a.repos[i].Path]; ok {
 			a.repos[i].Branch, a.repos[i].Changed, a.repos[i].Todos = t.Branch, t.Changed, t.Todos
+			a.repos[i].Status = t.Status
 		}
 	}
 	if !r.res.OK {
 		return // keep what we had
 	}
+	a.limited = r.res.Limited
 	a.items = Rank(r.res.Tasks, a.repos)
 
 	fresh, current := newAlerts(a.items, a.seen, a.cfg, time.Now())
@@ -586,13 +606,16 @@ func (a *app) open(id string) {
 // herdrAvailable is true for the desktop app or the terminal herdr.
 func herdrAvailable() bool { return herdrAppPath() != "" || herdrPath() != "" }
 
-func (a *app) openInHerdr(id string) {
-	desktop, terminal := herdrAppPath(), herdrPath()
+func (a *app) openIn(id, tool string) {
+	list := installedTools()
 	if a.opening != "" {
 		return
 	}
-	if desktop == "" && terminal == "" {
-		a.notice = "herdr is not installed."
+	if tool == "" {
+		tool = pickTool(a.cfg.Tool, list)
+	}
+	if pickTool(tool, list) != tool || tool == "" {
+		a.notice = "That tool is not installed."
 		return
 	}
 	for _, it := range a.items {
@@ -613,14 +636,19 @@ func (a *app) openInHerdr(id string) {
 		if t.Agent == "none" {
 			t.Agent = ""
 		}
-		a.opening, a.notice = id, "Opening in herdr…"
+		a.opening, a.notice = id, "Opening…"
 		go func() {
 			var ws, note string
 			var err error
-			if desktop != "" { // the app and the terminal herdr do not share terminals
-				note, err = newHerdrApp(desktop).open(t)
-			} else {
-				ws, note, err = newHerdr(terminal).open(t)
+			switch {
+			case tool == "vscode":
+				note, err = newVSCode(vscodePath()).open(t)
+			case tool == "orca":
+				note, err = newOrca(orcaPath()).open(t)
+			case herdrAppPath() != "": // the app and the terminal herdr do not share terminals
+				note, err = newHerdrApp(herdrAppPath()).open(t)
+			default:
+				ws, note, err = newHerdr(herdrPath()).open(t)
 			}
 			a.opened <- herdrDone{id, ws, note, err}
 		}()
@@ -642,6 +670,7 @@ func (a *app) emit() {
 	if !a.lastSync.IsZero() {
 		last = a.lastSync.Format(time.RFC3339)
 	}
+	tools := installedTools()
 	code := ""
 	if a.device != nil {
 		code = a.device.UserCode
@@ -663,7 +692,8 @@ func (a *app) emit() {
 		"code":        code,
 		"accepted":    a.accepted(),
 		"prereqs":     a.pre,
-		"herdr":       herdrAvailable(),
+		"tools":       tools,
+		"tool":        pickTool(a.cfg.Tool, tools),
 		"agent":       a.cfg.Agent,
 		"notice":      a.notice,
 		"gh":          a.hasGh,
@@ -688,6 +718,7 @@ func (a *app) emit() {
 		"newPrs":      !a.cfg.NewPRsOff,
 		"lastSync":    last,
 		"error":       a.err,
+		"limited":     a.limited,
 		"asking":      a.pending != "",
 	})
 }
