@@ -152,6 +152,10 @@ li.task:hover .quick, li.task:focus-within .quick { opacity: 1; pointer-events: 
 .snooze { display: flex; align-items: center; gap: 4px; }
 .snooze .label { font-size: 11px; color: var(--muted); margin-right: 2px; }
 .actions { display: flex; gap: 4px; }
+#updateStatus { margin-top: 8px; font-size: 12px; line-height: 1.4; }
+#updateStatus.ok { color: var(--accent); font-weight: 600; }
+#updateStatus.bad { color: var(--coral); }
+#updates .actions button.primary { border: 0; }
 .menu button.pill, .actions button { flex: 1; border: 1px solid var(--line); border-radius: 99px; font-size: 11px; padding: 0 8px; min-height: 26px; }
 .menu button.pill { flex: none; }
 .menu button.primary { width: 100%; border: 0; }

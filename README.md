@@ -40,6 +40,8 @@ With the herdr desktop app, the link is copied to the clipboard for you to paste
 - **Island:** a small pill with one focus task at a time.
 - **Full:** every list. Retract it into the island with the arrow in its header.
 
+**Updates:** Settings, General has a Check for updates button. It makes one unauthenticated request to the latest-release endpoint of this repository, compares versions, and offers a button to the releases page. There is no automatic check. The version comes from the app itself (`tauri.conf.json`), and the repository is the `repoSlug` constant in `worker/updates.go`.
+
 On first use the app lists prerequisites and asks you to accept the privacy policy and terms. Their text is in `ui/index.html`; bump `termsVersion` in `worker/welcome.go` when it changes.
 
 ## Tabs

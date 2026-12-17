@@ -3,7 +3,7 @@ package main
 import "os/exec"
 
 // Bump when the privacy policy or terms in ui/index.html change, so people are asked again.
-const termsVersion = 2
+const termsVersion = 3
 
 type prereq struct {
 	Name     string `json:"name"`

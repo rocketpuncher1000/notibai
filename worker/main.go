@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"sort"
 	"strings"
@@ -23,9 +24,10 @@ type command struct {
 	ClientID string   `json:"clientId"`
 	On       bool     `json:"on"`
 	Agent    string   `json:"agent"`
-	Hours    int      `json:"hours"`  // snooze length
-	Repo     string   `json:"repo"`   // owner/repo to mute or unmute
-	Folder   string   `json:"folder"` // a folder from Settings, for setTodos
+	Hours    int      `json:"hours"`   // snooze length
+	Repo     string   `json:"repo"`    // owner/repo to mute or unmute
+	Folder   string   `json:"folder"`  // a folder from Settings, for setTodos
+	Version  string   `json:"version"` // this app's version, for checkUpdate
 }
 
 type app struct {
@@ -49,6 +51,9 @@ type app struct {
 	logins      chan loginResult
 	hasGh       bool // GitHub CLI is installed
 	retried     bool // one token renewal was tried since the last good sync
+
+	update  updateInfo
+	updated chan updateInfo
 
 	pre     []prereq
 	opening string // task being opened in herdr
@@ -74,7 +79,7 @@ type syncResult struct {
 }
 
 func main() {
-	a := &app{cfg: loadConfig(), browsers: detectBrowsers(), out: json.NewEncoder(os.Stdout), logins: make(chan loginResult), opened: make(chan herdrDone), hasGh: ghAvailable()}
+	a := &app{cfg: loadConfig(), browsers: detectBrowsers(), out: json.NewEncoder(os.Stdout), logins: make(chan loginResult), opened: make(chan herdrDone), updated: make(chan updateInfo), hasGh: ghAvailable()}
 
 	cmds := make(chan command)
 	go func() {
@@ -140,6 +145,9 @@ func main() {
 				return
 			}
 			a.handle(c, startScan, startSync)
+		case u := <-a.updated:
+			a.update = u
+			a.emit()
 		case d := <-a.opened:
 			a.opening, a.notice = "", d.notice
 			if d.err != nil {
@@ -330,6 +338,28 @@ func (a *app) handle(c command, startScan, startSync func()) {
 			a.pending = c.ID
 		} else {
 			a.open(c.ID)
+		}
+	case "checkUpdate":
+		if a.update.State == "checking" {
+			break
+		}
+		a.update = updateInfo{State: "checking", Current: c.Version}
+		go func(v string) {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			a.updated <- checkUpdate(ctx, &http.Client{}, v)
+		}(c.Version)
+	case "openReleases":
+		url := a.update.URL
+		if url == "" {
+			url = releasesPage
+		}
+		b := Browser{} // the Windows default browser, unless one was chosen for tasks
+		if f := findBrowser(a.browsers, a.cfg.Browser); f != nil {
+			b = *f
+		}
+		if err := openURL(b, url); err != nil {
+			a.err = "Could not open the browser: " + err.Error()
 		}
 	case "pin":
 		if a.cfg.Pinned[c.ID] {
@@ -643,6 +673,7 @@ func (a *app) emit() {
 		"syncing":     a.syncing,
 		"browsers":    a.browsers,
 		"browser":     a.cfg.Browser,
+		"update":      a.update,
 		"toasts":      !a.cfg.ToastsOff,
 		"sound":       !a.cfg.SoundOff,
 		"popup":       !a.cfg.PopupOff,

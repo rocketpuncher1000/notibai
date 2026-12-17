@@ -516,6 +516,28 @@ function renderWelcome() {
   }));
 }
 
+// ---- updates: only when asked, and only to point the person at the releases page ----
+let appVersion = '';
+window.__TAURI__.app?.getVersion().then((v) => { appVersion = v; if (state) renderUpdate(); }).catch(() => {});
+
+function renderUpdate() {
+  const u = state.update || {};
+  const busy = u.state === 'checking';
+  $('version').textContent = appVersion ? `NotiBai ${appVersion}` : 'NotiBai';
+  $('checkUpdate').disabled = busy || !appVersion;
+  $('checkUpdate').textContent = busy ? 'Checking…' : 'Check for updates';
+  $('viewRelease').hidden = u.state !== 'available';
+  $('viewRelease').textContent = u.latest ? `View ${u.latest} on GitHub` : 'View release';
+  const status = $('updateStatus');
+  status.className = u.state === 'available' ? 'ok' : u.state === 'error' ? 'bad' : 'muted';
+  status.textContent = {
+    checking: 'Asking GitHub for the latest release…',
+    latest: `You have the latest version${u.checked ? ', checked ' + (Date.now() - new Date(u.checked) < 60000 ? 'just now' : age(u.checked) + ' ago') : ''}.`,
+    available: `Version ${u.latest} is available. You have ${u.current}. Download the installer from the releases page and run it over this one.`,
+    error: u.message,
+  }[u.state] || '';
+}
+
 function render() {
   if (!state) return;
   // Sign-in, first run and questions need the full widget.
@@ -595,6 +617,7 @@ function fillSettings() {
       ...state.browsers.map((b) => new Option(b.name, b.id)));
     $('browser').value = state.browser;
   }
+  renderUpdate();
   $('toasts').checked = state.toasts;
   $('sound').checked = state.sound;
   $('popup').checked = state.popup;
@@ -651,6 +674,8 @@ $('notice').addEventListener('click', () => send('dismissNotice'));
 $('toasts').addEventListener('change', (e) => send('setToasts', { on: e.target.checked }));
 $('sound').addEventListener('change', (e) => send('setSound', { on: e.target.checked }));
 $('popup').addEventListener('change', (e) => send('setPopup', { on: e.target.checked }));
+$('checkUpdate').addEventListener('click', () => send('checkUpdate', { version: appVersion }));
+$('viewRelease').addEventListener('click', () => send('openReleases'));
 $('testSound').addEventListener('click', (e) => { e.preventDefault(); send('testSound'); });
 function openSettings(open = true) {
   if (!state?.accepted) return;

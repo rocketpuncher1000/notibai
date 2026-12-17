@@ -37,7 +37,7 @@
       <summary>Privacy policy</summary>
       <p><b>Kept on this computer:</b> your settings, scanned folders, pins and snoozes in %APPDATA%\NotiBai, and your GitHub token in Windows Credential Manager. With GitHub CLI sign-in the token is not stored by NotiBai.</p>
       <p><b>Read on this computer:</b> git remotes and branch names in the folders you choose, the names (not the contents) of files you have changed and not pushed yet, to flag pull requests that touch them, and browser profile names. NotiBai does not read your source code, except in folders where you turn on TODOs: there it reads the lines you added on your current branch, on this computer, to find TODO and FIXME notes. Nothing read this way is sent anywhere.</p>
-      <p><b>Sent out:</b> requests to GitHub to sign you in and fetch your tasks. NotiBai has no analytics and no server of its own.</p>
+      <p><b>Sent out:</b> requests to GitHub to sign you in and fetch your tasks. When you press Check for updates, one more request asks GitHub for the latest NotiBai release. It carries no token and no personal data. NotiBai has no analytics and no server of its own.</p>
       <p><b>Passed to other apps:</b> when you open a task, its address goes to your browser, or to the clipboard and herdr. Those apps and any agent you use have their own policies.</p>
       <p><b>Removing data:</b> Sign out deletes the saved token. Delete %APPDATA%\NotiBai to remove settings.</p>
     </details>
@@ -140,6 +140,12 @@
       </div>
       <label class="check" id="startupRow"><input type="checkbox" id="startup"> Start NotiBai with Windows</label>
       <p class="muted">Ctrl+Alt+N shows or hides the widget. In the list: arrow keys move, P pins, S snoozes, D marks done.</p>
+      <div class="card" id="updates">
+        <h3>Updates</h3>
+        <p class="muted" id="version"></p>
+        <div class="actions"><button id="checkUpdate" type="button">Check for updates</button><button id="viewRelease" type="button" class="primary" hidden>View release</button></div>
+        <p id="updateStatus" role="status"></p>
+      </div>
       <div class="card">
         <h3>Uninstall</h3>
         <button id="uninstall" type="button" class="outline danger">Uninstall NotiBai…</button>
