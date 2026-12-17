@@ -644,6 +644,10 @@ function fillSettings() {
   $('sound').checked = state.sound;
   $('popup').checked = state.popup;
   $('newPrs').checked = state.newPrs;
+  if (document.activeElement !== $('ping')) {
+    $('ping').replaceChildren(...state.pings.map((p) => new Option(p.name, p.id)), new Option('Windows notification sound', 'windows'));
+    $('ping').value = state.ping;
+  }
   $('agent').value = state.agent;
   if (document.activeElement !== $('tool')) {
     $('tool').replaceChildren(...state.tools.map((t) => new Option(t.name, t.id)));
@@ -700,6 +704,7 @@ $('browser').addEventListener('change', (e) => send('setBrowser', { browser: e.t
 $('agent').addEventListener('change', (e) => send('setAgent', { agent: e.target.value }));
 $('notice').addEventListener('click', () => send('dismissNotice'));
 $('toasts').addEventListener('change', (e) => send('setToasts', { on: e.target.checked }));
+$('ping').addEventListener('change', (e) => send('setPing', { ping: e.target.value }));
 $('sound').addEventListener('change', (e) => send('setSound', { on: e.target.checked }));
 $('newPrs').addEventListener('change', (e) => send('setNewPRs', { on: e.target.checked }));
 $('popup').addEventListener('change', (e) => send('setPopup', { on: e.target.checked }));

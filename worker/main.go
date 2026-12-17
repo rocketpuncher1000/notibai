@@ -25,6 +25,7 @@ type command struct {
 	On       bool     `json:"on"`
 	Agent    string   `json:"agent"`
 	Tool     string   `json:"tool"`
+	Ping     string   `json:"ping"`
 	Hours    int      `json:"hours"`   // snooze length
 	Repo     string   `json:"repo"`    // owner/repo to mute or unmute
 	Folder   string   `json:"folder"`  // a folder from Settings, for setTodos
@@ -342,8 +343,12 @@ func (a *app) handle(c command, startScan, startSync func()) {
 	case "setPopup":
 		a.cfg.PopupOff = !c.On
 		a.save()
+	case "setPing":
+		a.cfg.Ping = pickPing(c.Ping)
+		a.save()
+		playDing(a.cfg.Ping) // so the choice can be heard
 	case "testSound":
-		if !playPing() {
+		if !playDing(a.cfg.Ping) {
 			a.notice = "Windows could not play a sound."
 		}
 	case "open":
@@ -585,7 +590,7 @@ func (a *app) apply(r syncResult) {
 	a.seen = current
 	if len(fresh) > 0 {
 		if !a.cfg.SoundOff {
-			go playPing()
+			playDing(a.cfg.Ping)
 		}
 		a.out.Encode(alertMessage(fresh, a.cfg))
 	}
@@ -715,6 +720,8 @@ func (a *app) emit() {
 		"toasts":      !a.cfg.ToastsOff,
 		"sound":       !a.cfg.SoundOff,
 		"popup":       !a.cfg.PopupOff,
+		"ping":        pickPing(a.cfg.Ping),
+		"pings":       dings,
 		"newPrs":      !a.cfg.NewPRsOff,
 		"lastSync":    last,
 		"error":       a.err,
