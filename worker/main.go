@@ -119,6 +119,10 @@ func main() {
 		}
 		a.syncing = true
 		gh, gen, repos := a.gh, a.gen, append([]Repo(nil), a.repos...)
+		gh.NewPRs = nil
+		if !a.cfg.NewPRsOff {
+			gh.NewPRs = cloneSlugs(repos)
+		}
 		scanTodos := map[string]bool{}
 		for k, v := range a.cfg.Todos {
 			scanTodos[k] = v
@@ -326,6 +330,10 @@ func (a *app) handle(c command, startScan, startSync func()) {
 	case "setSound":
 		a.cfg.SoundOff = !c.On
 		a.save()
+	case "setNewPRs":
+		a.cfg.NewPRsOff = !c.On
+		a.save()
+		startSync()
 	case "setPopup":
 		a.cfg.PopupOff = !c.On
 		a.save()
@@ -677,6 +685,7 @@ func (a *app) emit() {
 		"toasts":      !a.cfg.ToastsOff,
 		"sound":       !a.cfg.SoundOff,
 		"popup":       !a.cfg.PopupOff,
+		"newPrs":      !a.cfg.NewPRsOff,
 		"lastSync":    last,
 		"error":       a.err,
 		"asking":      a.pending != "",

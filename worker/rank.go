@@ -89,6 +89,15 @@ func Rank(tasks []Task, repos []Repo) []Item {
 			it.Rank, it.Kind, it.Reason, it.Why = rankMine, "mention", "Mentioned you", "Mentions are shown even without a local clone."
 		case t.Source == "assigned":
 			it.Rank, it.Kind, it.Reason, it.Why = rankMine, "assigned", "Assigned to you", "You are assigned to this."
+		case t.Source == "new" && it.Local:
+			// Quiet on purpose: Local only, never Focus, never an alert.
+			it.Rank, it.Kind, it.Reason = rankLocal, "local", "New pull request"
+			it.Why = "Opened by " + t.Author + " in a repository cloned on this machine. Nobody has asked you to review it."
+			if t.Author == "" {
+				it.Why = "Opened recently in a repository cloned on this machine. Nobody has asked you to review it."
+			}
+		case t.Source == "new":
+			continue
 		default:
 			it.Rank, it.Kind, it.Reason, it.Why = rankRest, "rest", "Subscribed", "You follow this. It is not cloned here."
 			if t.Source == "authored" {

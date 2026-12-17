@@ -621,6 +621,7 @@ function fillSettings() {
   $('toasts').checked = state.toasts;
   $('sound').checked = state.sound;
   $('popup').checked = state.popup;
+  $('newPrs').checked = state.newPrs;
   $('agent').value = state.agent;
   $('herdrState').textContent = state.herdr
     ? 'herdr found. Use ⋯ on a task.'
@@ -673,6 +674,7 @@ $('agent').addEventListener('change', (e) => send('setAgent', { agent: e.target.
 $('notice').addEventListener('click', () => send('dismissNotice'));
 $('toasts').addEventListener('change', (e) => send('setToasts', { on: e.target.checked }));
 $('sound').addEventListener('change', (e) => send('setSound', { on: e.target.checked }));
+$('newPrs').addEventListener('change', (e) => send('setNewPRs', { on: e.target.checked }));
 $('popup').addEventListener('change', (e) => send('setPopup', { on: e.target.checked }));
 $('checkUpdate').addEventListener('click', () => send('checkUpdate', { version: appVersion }));
 $('viewRelease').addEventListener('click', () => send('openReleases'));

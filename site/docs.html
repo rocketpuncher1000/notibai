@@ -73,6 +73,7 @@
         <li>Keys: arrow keys move between tasks, <code>P</code> pins, <code>S</code> snoozes 4 hours, <code>D</code> marks done, <code>Esc</code> closes a menu.</li>
         <li>Double-click the header to retract the widget into the island, and double-click the island to open it again. You can drag the island from anywhere on it.</li>
         <li><b>Restore</b> in the footer brings back everything you marked done or snoozed. It only shows when something is hidden.</li>
+        <li><b>New pull requests:</b> a pull request that nobody has asked you to review still shows in the Local tab, as &ldquo;New pull request&rdquo;, if it was opened by someone else in the last 7 days in a repository you have cloned. It is quiet: no ping, no pop-up, and never in Focus. Drafts, bots and your own are skipped, and the newest 10 open pull requests of each repository are read. Turn it off in Settings, General. To be told about every change in a repository, set Watch to All activity on GitHub.</li>
         <li><b>Muted</b> repositories hide their tasks and toasts. Unmute them in Settings, Projects.</li>
       </ul>
       <h3>Your work, next to theirs</h3>
@@ -106,6 +107,7 @@
       <h2>Troubleshooting</h2>
       <p><b>Focus is empty:</b> add the folder that holds your clone in Settings, Projects.</p>
       <p><b>&ldquo;Could not connect to GitHub&rdquo;, &ldquo;took too long to answer&rdquo; or &ldquo;could not find GitHub on the network&rdquo;:</b> NotiBai sent its request but got no answer, so the problem is the connection between this computer and GitHub. Check that you are online and that github.com opens in a browser, then check any VPN, proxy, firewall or antivirus. NotiBai tries again every minute, and the message goes away on its own once GitHub answers. If github.com works in your browser but NotiBai still cannot connect, it is usually a company proxy or a security program. A &ldquo;secure connection&rdquo; message points to a proxy or a wrong date and time. If GitHub is down, <a href="https://www.githubstatus.com">githubstatus.com</a> will say so.</p>
+      <p><b>A teammate's pull request is missing:</b> NotiBai lists work that involves you: review requests, assignments, mentions, your branch and your own pull requests, plus new pull requests in cloned repositories (Local tab, for 7 days). Check that the repository is inside a folder in Settings, Projects, that it is not muted, and that the pull request is not a draft or from a bot. A review request that goes to a team and not to you is not matched.</p>
       <p><b>No sound:</b> the ping uses the Windows notification sound, so check that it is not set to None in Sound settings, and that Windows is not on Do Not Disturb. The first sync after NotiBai starts is always silent.</p>
       <p><b>A repository went quiet:</b> you may have muted it. Check Settings, Projects, Muted repositories.</p>
       <p><b>No TODOs show up:</b> tick TODOs on the folder, check out a feature branch (not main or master) and make sure a pull request exists for it, since notes appear on the &ldquo;Your branch&rdquo; row.</p>

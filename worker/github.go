@@ -13,12 +13,13 @@ import (
 	"time"
 )
 
-const api = "https://api.github.com"
+var api = "https://api.github.com" // a variable so tests can use a local server
 
 // Task is one thing on GitHub, before ranking.
 type Task struct {
 	URL, Title, Repo, HeadRepo, Branch, Checks string
-	Source                                     string // review, assigned, mentioned, authored, notification
+	Source                                     string // review, assigned, mentioned, authored, new, notification
+	Author                                     string // who opened a new pull request
 	Updated                                    time.Time
 	Files                                      []string // paths a pull request changes; first 100
 }
@@ -38,6 +39,7 @@ type Client struct {
 	lastModified string
 	notes        []Task
 	pollEvery    time.Duration
+	NewPRs       []string // owner/repo of cloned repositories to look for new pull requests in; empty turns it off
 }
 
 func NewClient(token string) *Client {
@@ -104,6 +106,9 @@ func (c *Client) Fetch(ctx context.Context) Result {
 	}
 	if warn != "" {
 		r.Errors = append(r.Errors, warn)
+	}
+	if len(c.NewPRs) > 0 && r.OK {
+		tasks = append(tasks, c.newPRs(ctx)...)
 	}
 	if err := c.notifications(ctx); err != nil {
 		r.Errors = append(r.Errors, err.Error())
