@@ -22,12 +22,15 @@ type Item struct {
 	Repo    string    `json:"repo"`
 	Reason  string    `json:"reason"`
 	Why     string    `json:"why"`
+	Kind    string    `json:"kind"` // review, branch, mention, assigned, mine, local or rest; picks the icon
 	Rank    int       `json:"rank"`
 	Local   bool      `json:"local"`
 	Failing bool      `json:"failing"`
 	Pinned  bool      `json:"pinned"`
 	Updated time.Time `json:"updated"`
-	Path    string    `json:"path"` // local clone, if any
+	Path    string    `json:"path"`    // local clone, if any
+	Overlap []string  `json:"overlap"` // files this pull request changes that you also changed locally
+	Todos   []Todo    `json:"todos"`   // notes you left on this branch; informational, never changes the rank
 
 	branch   string
 	headRepo string
@@ -46,8 +49,11 @@ func Rank(tasks []Task, repos []Repo) []Item {
 		}
 	}
 
-	paths := map[string]string{} // slug, or "slug branch", to a folder
+	paths := map[string]string{}     // slug, or "slug branch", to a folder
+	changed := map[string][]string{} // folder to the files changed there and not pushed yet
+	todos := map[string][]Todo{}     // folder to the notes on its checked-out branch
 	for _, r := range repos {
+		changed[r.Path], todos[r.Path] = r.Changed, r.Todos
 		for _, s := range r.Slugs {
 			if _, ok := paths[s]; !ok {
 				paths[s] = r.Path
@@ -71,23 +77,33 @@ func Rank(tasks []Task, repos []Repo) []Item {
 				break
 			}
 		}
+		if !onBranch && it.Path != "" {
+			it.Overlap = overlap(t.Files, changed[it.Path])
+		}
 		switch {
 		case t.Source == "review":
-			it.Rank, it.Reason, it.Why = rankReview, "Review requested", "You were asked to review this."
+			it.Rank, it.Kind, it.Reason, it.Why = rankReview, "review", "Review requested", "You were asked to review this."
 		case onBranch:
-			it.Rank, it.Reason, it.Why = rankBranch, "Your branch", "This pull request matches your checked-out branch, "+t.Branch+"."
+			it.Rank, it.Kind, it.Reason, it.Why = rankBranch, "branch", "Your branch", "This pull request matches your checked-out branch, "+t.Branch+"."
 		case t.Source == "mentioned":
-			it.Rank, it.Reason, it.Why = rankMine, "Mentioned you", "Mentions are shown even without a local clone."
+			it.Rank, it.Kind, it.Reason, it.Why = rankMine, "mention", "Mentioned you", "Mentions are shown even without a local clone."
 		case t.Source == "assigned":
-			it.Rank, it.Reason, it.Why = rankMine, "Assigned to you", "You are assigned to this."
+			it.Rank, it.Kind, it.Reason, it.Why = rankMine, "assigned", "Assigned to you", "You are assigned to this."
 		default:
-			it.Rank, it.Reason, it.Why = rankRest, "Subscribed", "You follow this. It is not cloned here."
+			it.Rank, it.Kind, it.Reason, it.Why = rankRest, "rest", "Subscribed", "You follow this. It is not cloned here."
 			if t.Source == "authored" {
-				it.Reason, it.Why = "Your pull request", "You opened this. It is not cloned here."
+				it.Kind, it.Reason, it.Why = "mine", "Your pull request", "You opened this. It is not cloned here."
 			}
 			if it.Local {
 				it.Rank, it.Why = rankLocal, "Activity in a repository cloned on this machine."
+				if it.Kind == "rest" {
+					it.Kind = "local"
+				}
 			}
+		}
+
+		if it.Kind == "branch" {
+			it.Todos = todos[it.Path]
 		}
 
 		old, ok := byURL[it.ID]
@@ -107,6 +123,12 @@ func Rank(tasks []Task, repos []Repo) []Item {
 			}
 			if best.Path == "" {
 				best.Path = other.Path
+			}
+			if len(best.Overlap) == 0 {
+				best.Overlap = other.Overlap
+			}
+			if len(best.Todos) == 0 {
+				best.Todos = other.Todos
 			}
 		}
 		if it.Updated.After(old.Updated) {
@@ -136,14 +158,41 @@ func Rank(tasks []Task, repos []Repo) []Item {
 	return items
 }
 
-// Visible drops done and snoozed items and puts pinned ones first.
+// overlap returns the pull request files that were also changed locally, in the pull request's order.
+func overlap(pr, local []string) []string {
+	if len(pr) == 0 || len(local) == 0 {
+		return nil
+	}
+	mine := make(map[string]bool, len(local))
+	for _, f := range local {
+		mine[f] = true
+	}
+	var out []string
+	for _, f := range pr {
+		if mine[f] {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// isMuted is true for items from a repository the person muted.
+func isMuted(it Item, cfg Config) bool { return cfg.Muted[strings.ToLower(it.Repo)] }
+
+// isHidden is true for items marked done or still snoozed, which Restore brings back.
+func isHidden(it Item, cfg Config, now time.Time) bool {
+	if at, ok := cfg.Done[it.ID]; ok && !it.Updated.After(at) {
+		return true
+	}
+	until, ok := cfg.Snoozed[it.ID]
+	return ok && now.Before(until)
+}
+
+// Visible drops muted, done and snoozed items and puts pinned ones first.
 func Visible(items []Item, cfg Config, now time.Time) []Item {
 	out := []Item{}
 	for _, it := range items {
-		if at, ok := cfg.Done[it.ID]; ok && !it.Updated.After(at) {
-			continue
-		}
-		if until, ok := cfg.Snoozed[it.ID]; ok && now.Before(until) {
+		if isMuted(it, cfg) || isHidden(it, cfg, now) {
 			continue
 		}
 		it.Pinned = cfg.Pinned[it.ID]
@@ -151,4 +200,15 @@ func Visible(items []Item, cfg Config, now time.Time) []Item {
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Pinned && !out[j].Pinned })
 	return out
+}
+
+// CountHidden counts the items that Restore would bring back. Muted items are not counted.
+func CountHidden(items []Item, cfg Config, now time.Time) int {
+	n := 0
+	for _, it := range items {
+		if !isMuted(it, cfg) && isHidden(it, cfg, now) {
+			n++
+		}
+	}
+	return n
 }

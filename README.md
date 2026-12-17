@@ -44,9 +44,20 @@ On first use the app lists prerequisites and asks you to accept the privacy poli
 
 ## Tabs
 
-- **Focus:** review requests, your branch, mentions, assignments and pins, from cloned repositories only.
+- **Focus:** review requests, your branch, mentions, assignments, pins and pull requests that touch files you changed locally, from cloned repositories only.
 - **Local:** everything from cloned repositories.
 - **Not cloned:** everything else.
+
+## Working the list
+
+- Each task has a round badge: mango needs you, sea is on your machine, coral has failing checks, grey is the rest. From four tasks on, the list is grouped under small headings.
+- Hover a task, or tab to it, for **Pin**, **Snooze 4 hours** and **Done**. **Done** and **Snooze** show an Undo for six seconds.
+- The `...` menu has longer snoozes, **Copy link**, **Mute repository** and **Open in herdr**. Muted repositories are listed, and can be unmuted, in Settings under Projects. Their tasks and toasts are hidden.
+- Keys: arrows move between tasks, `P` pins, `S` snoozes 4 hours, `D` marks done, `Esc` closes a menu.
+- A green "3 files" chip means the pull request changes files you have also changed in that clone and not pushed yet. Only file names are read, never contents.
+- Under Settings, Projects, tick **TODOs** on a folder to list `TODO` and `FIXME` notes from the lines you added on the checked-out feature branch, compared with the default branch and including uncommitted edits. They show as a chip on the "Your branch" row and in its menu, and never change ranking. It is off by default, because it reads source text in that folder. Nothing leaves your computer.
+- **Restore** in the footer appears when tasks are hidden, and brings back everything marked done or snoozed.
+- Settings, General, has **Start NotiBai with Windows**. It works in the installed app, not in `npm run dev`.
 
 ## Layout
 
@@ -60,4 +71,6 @@ Settings are saved in `%APPDATA%\NotiBai\config.json`. The token is saved in Win
 
 - Updates arrive about once a minute.
 - Only the first 50 results of each search and 50 notifications are read.
-- Not built yet: changed-file overlap, TODO listing (Tree-sitter), mute, light theme, start with Windows.
+- Changed-file overlap looks at the first 100 files of a pull request, and at uncommitted changes plus commits ahead of the upstream branch.
+- TODO notes are found by plain text match on added lines, so a `TODO` inside a string also counts. Only the "Your branch" row shows them, so a checked-out branch with no open pull request shows nothing. Up to 50 notes per clone.
+- Not built yet: parsing code with Tree-sitter. See `ROADMAP.md` for why it is not planned.

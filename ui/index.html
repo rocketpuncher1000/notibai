@@ -19,8 +19,10 @@
   <main id="panel" hidden>
   <header data-tauri-drag-region>
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path d="M19 9H9v10M29 39h10V29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="8" fill="#FFB224"/></svg>
-    <h1 data-tauri-drag-region>NotiBai</h1>
-    <span id="synced" data-tauri-drag-region></span>
+    <div class="heading" data-tauri-drag-region>
+      <h1 data-tauri-drag-region>NotiBai</h1>
+      <p id="summary" data-tauri-drag-region></p>
+    </div>
     <button id="settingsBtn" class="round" aria-label="Settings" title="Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button id="retract" class="round" aria-label="Retract to island" title="Retract"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="hideBtn" class="round" aria-label="Hide to tray" title="Hide to tray">&#x2013;</button>
@@ -34,7 +36,7 @@
     <details>
       <summary>Privacy policy</summary>
       <p><b>Kept on this computer:</b> your settings, scanned folders, pins and snoozes in %APPDATA%\NotiBai, and your GitHub token in Windows Credential Manager. With GitHub CLI sign-in the token is not stored by NotiBai.</p>
-      <p><b>Read on this computer:</b> git remotes and branch names in the folders you choose, and browser profile names. NotiBai does not read your source code.</p>
+      <p><b>Read on this computer:</b> git remotes and branch names in the folders you choose, the names (not the contents) of files you have changed and not pushed yet, to flag pull requests that touch them, and browser profile names. NotiBai does not read your source code, except in folders where you turn on TODOs: there it reads the lines you added on your current branch, on this computer, to find TODO and FIXME notes. Nothing read this way is sent anywhere.</p>
       <p><b>Sent out:</b> requests to GitHub to sign you in and fetch your tasks. NotiBai has no analytics and no server of its own.</p>
       <p><b>Passed to other apps:</b> when you open a task, its address goes to your browser, or to the clipboard and herdr. Those apps and any agent you use have their own policies.</p>
       <p><b>Removing data:</b> Sign out deletes the saved token. Delete %APPDATA%\NotiBai to remove settings.</p>
@@ -84,24 +86,30 @@
   </section>
 
   <section id="list" hidden>
-    <nav id="tabs"></nav>
-    <ul id="items"></ul>
+    <div id="tabs" class="tabs" role="tablist" aria-label="Task lists"></div>
+    <ul id="items" aria-label="Tasks"></ul>
   </section>
 
   <section id="settings" hidden>
     <div class="title-row"><button id="back" type="button" class="link">&#x2039; Back</button><h2>Settings</h2></div>
-    <nav id="sections" aria-label="Settings sections">
-      <button type="button" data-section="folders">Folders</button>
-      <button type="button" data-section="open">Open with</button>
-      <button type="button" data-section="account">Account</button>
-      <button type="button" data-section="general">General</button>
-    </nav>
+    <div id="sections" class="tabs" role="tablist" aria-label="Settings sections">
+      <button type="button" role="tab" data-section="folders">Projects</button>
+      <button type="button" role="tab" data-section="open">Open with</button>
+      <button type="button" role="tab" data-section="account">Account</button>
+      <button type="button" role="tab" data-section="general">General</button>
+    </div>
 
     <div class="pane" data-pane="folders">
       <p class="muted">Projects cloned inside these folders appear in Focus.</p>
+      <p class="muted">Tick TODOs on a folder to list the TODO and FIXME notes in lines you add on a feature branch there. It is off by default.</p>
       <ul id="folderList"></ul>
       <button id="addFolder" type="button" class="primary">Add folder</button>
       <p class="muted" id="repoCount"></p>
+      <div class="card">
+        <h3>Muted repositories</h3>
+        <p class="muted">Their tasks and toasts are hidden everywhere.</p>
+        <ul id="mutedList"></ul>
+      </div>
     </div>
 
     <div class="pane" data-pane="open">
@@ -124,7 +132,8 @@
       <label class="card">Display <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match Windows</option></select></label>
       <label class="card">Layout <select id="layout"><option value="full">Full widget</option><option value="island">Island</option></select></label>
       <label class="check"><input type="checkbox" id="toasts"> Windows toasts for review requests</label>
-      <p class="muted">Ctrl+Alt+N shows or hides the widget.</p>
+      <label class="check" id="startupRow"><input type="checkbox" id="startup"> Start NotiBai with Windows</label>
+      <p class="muted">Ctrl+Alt+N shows or hides the widget. In the list: arrow keys move, P pins, S snoozes, D marks done.</p>
       <div class="card">
         <h3>Uninstall</h3>
         <button id="uninstall" type="button" class="outline danger">Uninstall NotiBai…</button>
@@ -144,10 +153,13 @@
     <button id="cancelOpen" class="outline">Cancel</button>
   </div>
 
+  <div id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo" type="button">Undo</button></div>
+
   <footer>
+    <span id="dot" class="dot" aria-hidden="true"></span>
     <span id="status"></span>
-    <button id="refresh" class="link">Refresh</button>
-    <button id="restore" class="link">Restore all</button>
+    <button id="restore" class="link" hidden></button>
+    <button id="refresh" class="round" aria-label="Refresh now" title="Refresh now"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg></button>
   </footer>
   </main>
   <script src="app.js"></script>

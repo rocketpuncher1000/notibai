@@ -32,6 +32,43 @@ fn uninstall(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+
+#[cfg(windows)]
+fn reg(args: &[&str]) -> std::io::Result<std::process::Output> {
+    use std::os::windows::process::CommandExt;
+    std::process::Command::new("reg").args(args).creation_flags(0x0800_0000).output() // no console window
+}
+
+/// Tells whether NotiBai starts with Windows. With `enable`, changes that first and returns the new state.
+#[cfg(windows)]
+#[tauri::command]
+fn startup(enable: Option<bool>) -> Result<bool, String> {
+    let is_on = || reg(&["query", RUN_KEY, "/v", "NotiBai"]).map(|o| o.status.success()).unwrap_or(false);
+    let Some(want) = enable else { return Ok(is_on()) };
+    if cfg!(debug_assertions) {
+        return Err("Start with Windows only works in the installed app.".into());
+    }
+    if want {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let command = format!("\"{}\"", exe.display());
+        reg(&["add", RUN_KEY, "/v", "NotiBai", "/t", "REG_SZ", "/d", &command, "/f"]).map_err(|e| e.to_string())?;
+    } else if is_on() {
+        reg(&["delete", RUN_KEY, "/v", "NotiBai", "/f"]).map_err(|e| e.to_string())?;
+    }
+    if is_on() == want {
+        Ok(want)
+    } else {
+        Err("Windows did not accept the change.".into())
+    }
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn startup(_enable: Option<bool>) -> Result<bool, String> {
+    Err("Start with Windows is only available on Windows.".into())
+}
+
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -64,7 +101,7 @@ fn main() {
                 })
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![send, uninstall])
+        .invoke_handler(tauri::generate_handler![send, uninstall, startup])
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();

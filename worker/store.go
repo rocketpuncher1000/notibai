@@ -23,6 +23,8 @@ type Config struct {
 	Terms     int                  `json:"terms"`      // version of the terms accepted
 	ToastsOff bool                 `json:"toastsOff"`
 	Pinned    map[string]bool      `json:"pinned"`
+	Muted     map[string]bool      `json:"muted"` // lower-case owner/repo kept out of the list and toasts
+	Todos     map[string]bool      `json:"todos"` // folderKey of each scanned folder where TODO scanning is on
 	Done      map[string]time.Time `json:"done"`
 	Snoozed   map[string]time.Time `json:"snoozed"`
 }
@@ -43,6 +45,12 @@ func loadConfig() Config {
 	if c.Pinned == nil {
 		c.Pinned = map[string]bool{}
 	}
+	if c.Muted == nil {
+		c.Muted = map[string]bool{}
+	}
+	if c.Todos == nil {
+		c.Todos = map[string]bool{}
+	}
 	if c.Done == nil {
 		c.Done = map[string]time.Time{}
 	}
@@ -59,7 +67,7 @@ func loadConfig() Config {
 }
 
 func emptyConfig() Config {
-	return Config{Pinned: map[string]bool{}, Done: map[string]time.Time{}, Snoozed: map[string]time.Time{}, Spaces: map[string]string{}, Agent: "claude"}
+	return Config{Pinned: map[string]bool{}, Muted: map[string]bool{}, Todos: map[string]bool{}, Done: map[string]time.Time{}, Snoozed: map[string]time.Time{}, Spaces: map[string]string{}, Agent: "claude"}
 }
 
 // wipe removes the saved sign-in and the settings file.

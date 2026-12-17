@@ -25,6 +25,42 @@ function button(text, className, onClick) {
   return b;
 }
 
+// ---- icons: 24px grid, 2px round line, tinted by the tone of the row ----
+const ICONS = {
+  review: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  branch: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+  mention: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8',
+  assigned: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
+  failing: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01',
+  pin: 'M12 17v5M9 3h6l-1 6 3 3H7l3-3z',
+  snooze: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  done: 'M5 12.5l4.5 4.5L19 7',
+};
+
+function icon(name, size = 14) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
+function mark(size) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 48 48', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const brackets = document.createElementNS(NS, 'path');
+  for (const [k, v] of Object.entries({ d: 'M19 9H9v10M29 39h10V29', fill: 'none', stroke: 'currentColor', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) brackets.setAttribute(k, v);
+  const dot = document.createElementNS(NS, 'circle');
+  for (const [k, v] of Object.entries({ cx: 24, cy: 24, r: 8, fill: '#FFB224' })) dot.setAttribute(k, v);
+  svg.append(brackets, dot);
+  return svg;
+}
+
 function showError(text) {
   $('error').textContent = text;
   $('error').hidden = !text;
@@ -38,69 +74,286 @@ function age(iso) {
   return Math.floor(s / 86400) + 'd';
 }
 
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
 const filters = {
-  focus: (i) => i.local && (i.rank <= 3 || i.pinned),
+  focus: (i) => i.local && (i.rank <= 3 || i.pinned || i.overlap?.length > 0),
   local: (i) => i.local,
   uncloned: (i) => !i.local,
 };
 
-// One row per task. The other actions stay behind the menu button.
+// What each kind of task looks like. Mango needs you, sea is here and fine, muted is the rest.
+const KINDS = {
+  review: { tone: 'mango', icon: 'review', group: 'Needs your review' },
+  branch: { tone: 'sea', icon: 'branch', group: 'On your branches' },
+  mention: { tone: 'mango', icon: 'mention', group: 'Mentions and assignments' },
+  assigned: { tone: 'mango', icon: 'assigned', group: 'Mentions and assignments' },
+  local: { tone: 'sea', icon: 'folder', group: 'Local activity' },
+  mine: { tone: 'muted', icon: 'branch', group: 'Everything else' },
+  rest: { tone: 'muted', icon: 'bell', group: 'Everything else' },
+};
+const kindOf = (item) => KINDS[item.kind] || KINDS.rest;
+const groupOf = (item) => (item.pinned ? 'Pinned' : kindOf(item).group);
+
+// ---- undo toast: Done, Snooze and Mute can be taken back for a few seconds ----
+let toastTimer = 0;
+let toastUndo = null;
+
+function showToast(text, undo) {
+  clearTimeout(toastTimer);
+  toastUndo = undo || null;
+  $('toastText').textContent = text;
+  $('toastUndo').hidden = !undo;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(hideToast, 6000);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toastUndo = null;
+  $('toast').hidden = true;
+}
+
+$('toastUndo').addEventListener('click', () => {
+  toastUndo?.();
+  hideToast();
+});
+
+function hoursUntilTomorrow() {
+  const t = new Date();
+  t.setDate(t.getDate() + 1);
+  t.setHours(9, 0, 0, 0);
+  return Math.max(1, Math.round((t - Date.now()) / 3.6e6));
+}
+
+const SNOOZES = () => [['1 hour', 1, '1 hour'], ['4 hours', 4, '4 hours'], ['Tomorrow', hoursUntilTomorrow(), 'tomorrow morning']];
+
+const finish = (item, cmd, text, undo) => { send(cmd.name, { id: item.id, ...cmd.extra }); openMenu = null; if (text) showToast(text, undo); render(); };
+const markDone = (item) => finish(item, { name: 'done' }, 'Marked done', () => send('undo', { id: item.id }));
+const snooze = (item, hours, label) => finish(item, { name: 'snooze', extra: { hours } }, 'Snoozed until ' + label, () => send('undo', { id: item.id }));
+const mute = (item) => {
+  const repo = item.repo;
+  send('mute', { repo });
+  openMenu = null;
+  showToast('Muted ' + repo, () => send('unmute', { repo }));
+  render();
+};
+
+function quickButton(name, label, className, onClick) {
+  const b = el('button', className);
+  b.type = 'button';
+  b.dataset.act = name;
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.append(icon(name, 14));
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+// One row per task. Pin, snooze and done appear on hover or focus; the rest stays behind the menu button.
 function card(item) {
-  const li = el('li');
-  const tone = item.failing ? 'failing' : item.rank === 4 ? 'local' : item.rank === 5 ? 'rest' : '';
+  const k = kindOf(item);
+  const li = el('li', 'task tone-' + (item.failing ? 'coral' : k.tone));
+  li.dataset.id = item.id;
+
+  const badge = el('span', 'badge');
+  badge.append(icon(item.failing ? 'failing' : k.icon, 16));
+
   const open = button('', 'open', () => send('open', { id: item.id }));
   open.title = item.title + '\nOpen on GitHub';
   const meta = el('span', 'meta');
-  meta.append(
-    el('span', 'reason ' + tone, (item.pinned ? 'Pinned · ' : '') + item.reason + (item.failing ? ' · failing' : '')),
-    el('span', 'repo', item.repo),
-    el('span', 'age', age(item.updated)),
-  );
+  if (item.pinned) {
+    const pinned = icon('pin', 11);
+    pinned.classList.add('pinmark');
+    meta.append(pinned);
+  }
+  meta.append(el('span', 'reason tone-' + k.tone, item.reason));
+  if (item.failing) meta.append(el('span', 'chip tone-coral', 'CI failing'));
+  if (item.overlap?.length) {
+    const chip = el('span', 'chip tone-sea', plural(item.overlap.length, 'file'));
+    chip.title = 'Changes files you also changed here';
+    meta.append(chip);
+  }
+  if (item.todos?.length) {
+    const chip = el('span', 'chip tone-muted', plural(item.todos.length, 'TODO'));
+    chip.title = 'TODO and FIXME notes in lines you added on this branch';
+    meta.append(chip);
+  }
+  meta.append(el('span', 'repo', item.repo), el('span', 'age', age(item.updated)));
   open.append(el('span', 'title', item.title), meta);
 
   const expanded = openMenu === item.id;
   const more = button('⋯', 'more', () => { openMenu = expanded ? null : item.id; render(); });
-  more.setAttribute('aria-label', 'Actions for ' + item.title);
+  more.setAttribute('aria-label', 'More for ' + item.title);
   more.setAttribute('aria-expanded', expanded);
+
+  const quick = el('div', 'quick');
+  const pin = quickButton('pin', item.pinned ? 'Unpin' : 'Pin', item.pinned ? 'on' : '', () => send('pin', { id: item.id }));
+  pin.setAttribute('aria-pressed', !!item.pinned);
+  quick.append(
+    pin,
+    quickButton('snooze', 'Snooze 4 hours', '', () => snooze(item, 4, '4 hours')),
+    quickButton('done', 'Mark done', 'done', () => markDone(item)),
+  );
+
   const row = el('div', 'row');
-  row.append(open, more);
-  li.append(row);
+  row.append(badge, open, more);
+  li.append(row, quick);
 
   if (expanded) {
+    const menu = el('div', 'menu');
+    menu.append(el('p', 'why', item.why));
+    if (item.overlap?.length) {
+      const files = el('p', 'files');
+      files.append(el('b', '', 'Also changed by you, not pushed yet'), item.overlap.slice(0, 4).join('\n'));
+      if (item.overlap.length > 4) files.append(`\n+${item.overlap.length - 4} more`);
+      files.style.whiteSpace = 'pre-wrap';
+      menu.append(files);
+    }
+    if (item.todos?.length) {
+      const notes = el('p', 'files todos');
+      notes.append(el('b', '', 'Notes you left on this branch'));
+      for (const t of item.todos.slice(0, 5)) {
+        const line = el('span', 'note');
+        line.append(el('span', 'loc', `${t.file}:${t.line}`), ' ' + t.text);
+        notes.append(line);
+      }
+      if (item.todos.length > 5) notes.append(el('span', 'note loc', `+${item.todos.length - 5} more`));
+      menu.append(notes);
+    }
+    const later = el('div', 'snooze');
+    later.append(el('span', 'label', 'Snooze'));
+    for (const [name, hours, until] of SNOOZES()) later.append(button(name, 'pill', () => snooze(item, hours, until)));
+    menu.append(later);
     const actions = el('div', 'actions');
     actions.append(
-      button(item.pinned ? 'Unpin' : 'Pin', '', () => send('pin', { id: item.id })),
-      button('Snooze 4h', '', () => send('snooze', { id: item.id })),
-      button('Done', '', () => send('done', { id: item.id })),
+      button('Copy link', '', () => {
+        navigator.clipboard?.writeText(item.url).then(() => showToast('Link copied'), () => showError('Could not copy the link.'));
+      }),
+      button('Mute repository', '', () => mute(item)),
     );
-    li.append(el('p', 'why', item.why), actions);
+    actions.lastChild.title = 'Hide everything from ' + item.repo;
+    menu.append(actions);
     if (state.herdr) {
       const go = button('Open in herdr', 'primary', () => send('herdr', { id: item.id }));
       go.title = item.path || 'No local clone found yet';
-      li.append(go);
+      menu.append(go);
     }
+    li.append(menu);
   }
   return li;
 }
 
+function emptyState() {
+  const li = el('li', 'empty');
+  const hint = el('span', '');
+  const title = el('strong', '', 'All clear');
+  let action = null;
+  const localCount = state.items.filter(filters.local).length;
+  if (!state.folders.length && tab !== 'uncloned') {
+    title.textContent = 'Add your project folders';
+    hint.textContent = 'NotiBai ranks GitHub work by the repositories you have cloned.';
+    action = button('Open Settings', 'primary', () => openSettings());
+  } else if (tab === 'focus') {
+    hint.textContent = 'Nothing needs you right now.';
+    if (localCount) action = button(`See Local (${localCount})`, 'outline', () => { tab = 'local'; render(); });
+  } else {
+    title.textContent = 'Nothing here';
+    hint.textContent = 'Nothing needs you in this list.';
+  }
+  const art = mark(36);
+  art.style.color = 'var(--muted)';
+  li.append(art, title, hint);
+  if (action) li.append(action);
+  return li;
+}
+
+function summaryText() {
+  if (!state.accepted) return 'Welcome';
+  if (!state.signedIn) return 'Not signed in';
+  if (!state.lastSync && !state.items.length) return state.error ? 'Could not sync' : 'Syncing with GitHub…';
+  const need = state.items.filter(filters.focus);
+  if (!need.length) return 'All clear';
+  const failing = need.filter((i) => i.failing).length;
+  return `${plural(need.length, 'task')} ${need.length === 1 ? 'needs' : 'need'} you` + (failing ? ` · ${failing} failing` : '');
+}
+
 function renderList() {
   $('tabs').replaceChildren(...[['focus', 'Focus'], ['local', 'Local'], ['uncloned', 'Not cloned']].map(([id, name]) => {
-    const b = button(`${name} ${state.items.filter(filters[id]).length}`, '', () => { tab = id; render(); });
-    b.setAttribute('aria-pressed', tab === id);
+    const b = button(name, '', () => { tab = id; openMenu = null; render(); });
+    b.append(el('span', 'n', String(state.items.filter(filters[id]).length)));
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', tab === id);
     return b;
   }));
+
+  // Keep keyboard focus on the same row when the list is redrawn.
+  const active = document.activeElement;
+  const rows0 = [...$('items').querySelectorAll('li.task')];
+  const kept = active?.closest?.('#items li.task');
+  const keep = kept ? { id: kept.dataset.id, index: rows0.indexOf(kept), sel: active.dataset.act ? `[data-act="${active.dataset.act}"]` : active.classList.contains('more') ? '.more' : '.open' } : null;
+
   const shown = state.items.filter(filters[tab]);
-  let empty = 'Nothing needs you here.';
-  if (!state.lastSync && !state.items.length) empty = 'Syncing with GitHub…';
-  else if (!state.folders.length && tab !== 'uncloned') empty = 'Add your project folders in Settings to see tasks here.';
   const scroll = $('items').scrollTop;
-  const rows = shown.length ? shown.map(card) : [el('li', 'empty', empty)];
-  if (tab === 'uncloned' && shown.length) {
-    rows.unshift(el('li', 'hint', 'These repositories are not cloned on this computer, so they are kept out of Focus.'));
+  let rows;
+  if (!shown.length) {
+    rows = !state.lastSync && !state.items.length && !state.error
+      ? [el('li', 'skeleton'), el('li', 'skeleton'), el('li', 'skeleton')]
+      : [emptyState()];
+  } else {
+    rows = [];
+    // With only a few tasks the headings add noise, so they appear from four on.
+    const grouped = shown.length >= 4 && tab !== 'uncloned';
+    let last = null;
+    for (const item of shown) {
+      if (grouped && groupOf(item) !== last) {
+        last = groupOf(item);
+        const count = shown.filter((i) => groupOf(i) === last).length;
+        const heading = el('li', 'group');
+        heading.setAttribute('role', 'presentation');
+        heading.append(el('span', '', last), el('span', '', String(count)));
+        rows.push(heading);
+      }
+      rows.push(card(item));
+    }
+    if (tab === 'uncloned') rows.unshift(el('li', 'hint', 'These repositories are not cloned on this computer, so they are kept out of Focus.'));
   }
   $('items').replaceChildren(...rows);
   $('items').scrollTop = scroll;
+
+  if (keep) {
+    const cards = [...$('items').querySelectorAll('li.task')];
+    const target = cards.find((c) => c.dataset.id === keep.id) || cards[Math.min(keep.index, cards.length - 1)];
+    (target?.querySelector(keep.sel) || target?.querySelector('.open'))?.focus({ preventScroll: true });
+  }
 }
+
+// ---- keyboard: arrows move between tasks, P pins, S snoozes 4 hours, D marks done ----
+document.addEventListener('keydown', (e) => {
+  if (!state?.signedIn || showSettings || $('list').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const cards = [...$('items').querySelectorAll('li.task')];
+  const here = e.target.closest?.('li.task');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!cards.length) return;
+    e.preventDefault();
+    const i = cards.indexOf(here);
+    const next = e.key === 'ArrowDown' ? (i < 0 ? 0 : Math.min(i + 1, cards.length - 1)) : (i < 0 ? cards.length - 1 : Math.max(i - 1, 0));
+    const open = cards[next].querySelector('.open');
+    open.focus();
+    open.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  const item = here && state.items.find((i) => i.id === here.dataset.id);
+  if (!item) return;
+  const key = e.key.toLowerCase();
+  if (key === 'p') send('pin', { id: item.id });
+  else if (key === 's') snooze(item, 4, '4 hours');
+  else if (key === 'd') markDone(item);
+  else return;
+  e.preventDefault();
+  render();
+});
 
 // ---- layouts: a one-task island, or the full widget that retracts into it ----
 const SIZES = { island: [380, 56], full: [340, 500] };
@@ -168,24 +421,34 @@ function renderIsland() {
   const tasks = state.items.filter(filters.focus);
   nowIndex = tasks.length ? nowIndex % tasks.length : 0;
   const item = tasks[nowIndex];
+  const meta = $('nowMeta');
   let title = 'All clear';
-  let meta = 'No focus tasks';
+  let note = 'No focus tasks';
+  let tone = '';
+  const parts = [];
   if (item) {
+    const k = kindOf(item);
+    tone = item.failing ? 'coral' : k.tone;
     title = item.title;
-    meta = `${item.reason}${item.failing ? ' · failing' : ''} · ${item.repo} · ${age(item.updated)}`;
+    parts.push(el('b', '', item.reason));
+    parts.push(document.createTextNode(`${item.failing ? ' · CI failing' : ''} · ${age(item.updated)} · ${item.repo}`));
+    note = `${item.reason}${item.failing ? ' · CI failing' : ''} · ${age(item.updated)} · ${item.repo}`;
   } else if (!state.folders.length) {
     title = 'Add your project folders';
-    meta = 'Expand, then open Settings';
+    note = 'Expand, then open Settings';
   } else if (!state.lastSync) {
     title = 'Syncing with GitHub…';
+    note = '';
   }
-  if (state.notice) meta = state.notice;
-  if (state.error) meta = state.error;
+  if (state.notice) note = state.notice;
+  if (state.error) note = state.error;
+  if (state.notice || state.error || !item) parts.splice(0, parts.length, document.createTextNode(note));
   $('nowTitle').textContent = title;
-  $('nowMeta').textContent = meta;
-  $('nowMeta').className = state.error || item?.failing ? 'failing' : '';
-  $('now').title = item ? `${title}\n${meta}\nOpen on GitHub` : meta;
+  meta.replaceChildren(...parts);
+  meta.className = state.error ? 'failing' : tone ? 'tone-' + tone : '';
+  $('now').title = item ? `${title}\n${note}\nOpen on GitHub` : note;
   $('now').dataset.id = item?.id || '';
+  $('grip').className = tone ? 'tone-' + tone : '';
   $('next').hidden = tasks.length < 2;
   $('next').textContent = `${nowIndex + 1}/${tasks.length}`;
   $('islandHerdr').hidden = !item || !state.herdr;
@@ -215,6 +478,8 @@ function render() {
   $('welcome').hidden = state.accepted;
   for (const id of ['settingsBtn', 'retract']) $(id).hidden = !state.accepted || (id === 'retract' && !state.signedIn);
   document.querySelector('footer').hidden = !state.accepted;
+  $('summary').textContent = summaryText();
+  $('summary').classList.toggle('alert', state.accepted && state.signedIn && state.items.some(filters.focus));
   if (!state.accepted) {
     $('signin').hidden = $('list').hidden = $('settings').hidden = $('chooser').hidden = $('notice').hidden = true;
     return renderWelcome();
@@ -227,9 +492,18 @@ function render() {
   $('settings').hidden = !showSettings;
   $('settingsBtn').setAttribute('aria-pressed', showSettings);
   $('layout').value = layout;
-  $('synced').textContent = state.lastSync ? `Synced ${age(state.lastSync)} ago` : '';
+
+  const repos = state.folders.length ? plural(state.repos, 'repo') : '';
   $('status').textContent = state.scanning ? 'Scanning folders…'
-    : state.folders.length ? `${state.repos} local ${state.repos === 1 ? 'repository' : 'repositories'}` : 'Add folders in Settings';
+    : state.syncing && !state.lastSync ? 'Syncing…'
+    : state.error ? 'Sync problem'
+    : state.lastSync ? `Synced ${age(state.lastSync)} ago${repos ? ' · ' + repos : ''}`
+    : state.folders.length ? repos : 'Add folders in Settings';
+  $('dot').dataset.state = state.error ? 'bad' : state.syncing || state.scanning ? 'busy' : 'ok';
+  $('refresh').toggleAttribute('data-busy', !!(state.syncing || state.scanning));
+  $('restore').hidden = !state.hidden;
+  $('restore').textContent = `Restore ${state.hidden} hidden`;
+  $('restore').title = 'Bring back tasks you marked done or snoozed';
   $('chooser').hidden = !state.asking;
   if (state.signedIn) renderList();
 }
@@ -247,10 +521,26 @@ function fillSettings() {
     remove.setAttribute('aria-label', 'Remove ' + folder);
     const name = el('span', 'repo', folder);
     name.title = folder;
-    li.append(name, remove);
+    const scan = el('label', 'check todo');
+    scan.title = 'List TODO and FIXME notes from the lines you add on a feature branch in this folder';
+    const box = el('input');
+    box.type = 'checkbox';
+    box.checked = (state.todoFolders || []).includes(folder);
+    box.addEventListener('change', () => send('setTodos', { folder, on: box.checked }));
+    scan.append(box, document.createTextNode('TODOs'));
+    li.append(name, scan, remove);
     return li;
   }));
   $('repoCount').textContent = `Repositories with a GitHub remote: ${state.repos}`;
+  const muted = state.muted || [];
+  $('mutedList').replaceChildren(...(muted.length ? muted.map((repo) => {
+    const li = el('li', 'folder');
+    li.style.background = 'var(--ink)';
+    const unmute = button('Unmute', 'link', () => send('unmute', { repo }));
+    unmute.setAttribute('aria-label', 'Unmute ' + repo);
+    li.append(el('span', 'repo', repo), unmute);
+    return li;
+  }) : [el('li', 'muted', 'None. Use Mute repository in a task’s ⋯ menu.')]));
   if (document.activeElement !== $('browser')) {
     $('browser').replaceChildren(...(state.browser ? [] : [new Option('Ask me the first time', '')]),
       ...state.browsers.map((b) => new Option(b.name, b.id)));
@@ -316,7 +606,7 @@ function openSettings(open = true) {
 }
 function showSection(name) {
   section = name;
-  for (const b of $('sections').children) b.setAttribute('aria-pressed', b.dataset.section === name);
+  for (const b of $('sections').children) b.setAttribute('aria-selected', b.dataset.section === name);
   for (const pane of document.querySelectorAll('.pane')) pane.hidden = pane.dataset.pane !== name;
 }
 showSection(section);
@@ -325,7 +615,10 @@ $('settingsBtn').addEventListener('click', () => openSettings(!showSettings));
 $('islandSettings').addEventListener('click', () => openSettings());
 $('back').addEventListener('click', () => openSettings(false));
 $('layout').addEventListener('change', (e) => { showSettings = false; choose(e.target.value); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && showSettings) openSettings(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (openMenu) { openMenu = null; render(); } else if (showSettings) openSettings(false);
+});
 listen('open-settings', () => openSettings());
 $('hideBtn').addEventListener('click', () => window.__TAURI__.window.getCurrentWindow().hide());
 $('cancelOpen').addEventListener('click', () => send('cancelOpen'));
@@ -350,6 +643,13 @@ function applyTheme() {
 applyTheme();
 lightQuery.addEventListener('change', applyTheme);
 $('theme').addEventListener('change', (e) => { localStorage.setItem('theme', e.target.value); applyTheme(); });
+
+// ---- start with Windows: a Run key set by the app shell ----
+invoke('startup').then((on) => { $('startup').checked = on; }).catch(() => { $('startupRow').hidden = true; });
+$('startup').addEventListener('change', (e) => {
+  const box = e.target;
+  invoke('startup', { enable: box.checked }).then((on) => { box.checked = on; }).catch((err) => { box.checked = !box.checked; showError(String(err)); });
+});
 
 // ---- uninstall ----
 const runUninstaller = () => invoke('uninstall').catch((e) => showError(String(e)));

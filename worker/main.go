@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"time"
 )
@@ -22,6 +23,9 @@ type command struct {
 	ClientID string   `json:"clientId"`
 	On       bool     `json:"on"`
 	Agent    string   `json:"agent"`
+	Hours    int      `json:"hours"`  // snooze length
+	Repo     string   `json:"repo"`   // owner/repo to mute or unmute
+	Folder   string   `json:"folder"` // a folder from Settings, for setTodos
 }
 
 type app struct {
@@ -110,11 +114,18 @@ func main() {
 		}
 		a.syncing = true
 		gh, gen, repos := a.gh, a.gen, append([]Repo(nil), a.repos...)
+		scanTodos := map[string]bool{}
+		for k, v := range a.cfg.Todos {
+			scanTodos[k] = v
+		}
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 			defer cancel()
 			refreshBranches(repos)
-			synced <- syncResult{gen, gh.Fetch(ctx), repos}
+			res := gh.Fetch(ctx)
+			refreshChanges(repos, res.Tasks)
+			refreshTodos(repos, scanTodos)
+			synced <- syncResult{gen, res, repos}
 		}()
 	}
 
@@ -258,8 +269,28 @@ func (a *app) handle(c command, startScan, startSync func()) {
 		a.gh = nil
 	case "setFolders":
 		a.cfg.Folders = c.Folders
+		kept := map[string]bool{}
+		for _, f := range c.Folders { // a removed folder forgets its TODO setting
+			if a.cfg.Todos[folderKey(f)] {
+				kept[folderKey(f)] = true
+			}
+		}
+		a.cfg.Todos = kept
 		a.save()
 		startScan()
+	case "setTodos":
+		for _, f := range a.cfg.Folders {
+			if folderKey(f) == folderKey(c.Folder) {
+				if c.On {
+					a.cfg.Todos[folderKey(f)] = true
+				} else {
+					delete(a.cfg.Todos, folderKey(f))
+					a.dropTodos(f)
+				}
+				a.save()
+				startSync() // scan or clear straight away instead of at the next poll
+			}
+		}
 	case "setBrowser":
 		if findBrowser(a.browsers, c.Browser) == nil {
 			break
@@ -298,7 +329,23 @@ func (a *app) handle(c command, startScan, startSync func()) {
 		}
 		a.save()
 	case "snooze":
-		a.cfg.Snoozed[c.ID] = time.Now().Add(4 * time.Hour)
+		hours := c.Hours
+		if hours <= 0 || hours > 24*14 {
+			hours = 4
+		}
+		a.cfg.Snoozed[c.ID] = time.Now().Add(time.Duration(hours) * time.Hour)
+		a.save()
+	case "undo": // brings back one task that was marked done or snoozed
+		delete(a.cfg.Done, c.ID)
+		delete(a.cfg.Snoozed, c.ID)
+		a.save()
+	case "mute":
+		if repo := strings.ToLower(strings.TrimSpace(c.Repo)); repo != "" {
+			a.cfg.Muted[repo] = true
+			a.save()
+		}
+	case "unmute":
+		delete(a.cfg.Muted, strings.ToLower(strings.TrimSpace(c.Repo)))
 		a.save()
 	case "done":
 		for _, it := range a.items {
@@ -316,6 +363,22 @@ func (a *app) handle(c command, startScan, startSync func()) {
 		startSync()
 	}
 	a.emit()
+}
+
+// dropTodos forgets the notes already read for clones found in one folder.
+func (a *app) dropTodos(folder string) {
+	paths := map[string]bool{}
+	for i := range a.repos {
+		if folderKey(a.repos[i].Root) == folderKey(folder) {
+			a.repos[i].Todos = nil
+			paths[a.repos[i].Path] = true
+		}
+	}
+	for i := range a.items {
+		if paths[a.items[i].Path] {
+			a.items[i].Todos = nil
+		}
+	}
 }
 
 // restore picks up the sign-in from last time.
@@ -435,14 +498,14 @@ func (a *app) apply(r syncResult) {
 	if len(r.res.Errors) == 0 {
 		a.lastSync = time.Now()
 	}
-	// Keep the scan's repo list, but take the branches read during this sync.
-	branches := map[string]string{}
+	// Keep the scan's repo list, but take the branches and changed files read during this sync.
+	took := map[string]Repo{}
 	for _, repo := range r.took {
-		branches[repo.Path] = repo.Branch
+		took[repo.Path] = repo
 	}
 	for i := range a.repos {
-		if b, ok := branches[a.repos[i].Path]; ok {
-			a.repos[i].Branch = b
+		if t, ok := took[a.repos[i].Path]; ok {
+			a.repos[i].Branch, a.repos[i].Changed, a.repos[i].Todos = t.Branch, t.Changed, t.Todos
 		}
 	}
 	if !r.res.OK {
@@ -456,7 +519,7 @@ func (a *app) apply(r syncResult) {
 			continue
 		}
 		current[it.ID] = true
-		if a.seen != nil && !a.seen[it.ID] && !a.cfg.ToastsOff {
+		if a.seen != nil && !a.seen[it.ID] && !a.cfg.ToastsOff && !isMuted(it, a.cfg) {
 			a.out.Encode(map[string]string{"type": "toast", "title": "Review requested", "body": it.Repo + ": " + it.Title})
 		}
 	}
@@ -538,29 +601,44 @@ func (a *app) emit() {
 	if a.device != nil {
 		code = a.device.UserCode
 	}
+	now := time.Now()
+	muted := make([]string, 0, len(a.cfg.Muted))
+	for repo := range a.cfg.Muted {
+		muted = append(muted, repo)
+	}
+	sort.Strings(muted)
+	todoFolders := []string{}
+	for _, f := range a.cfg.Folders {
+		if a.cfg.Todos[folderKey(f)] {
+			todoFolders = append(todoFolders, f)
+		}
+	}
 	a.out.Encode(map[string]any{
-		"type":     "state",
-		"code":     code,
-		"accepted": a.accepted(),
-		"prereqs":  a.pre,
-		"herdr":    herdrAvailable(),
-		"agent":    a.cfg.Agent,
-		"notice":   a.notice,
-		"gh":       a.hasGh,
-		"clientId": a.clientID(),
-		"viaGh":    a.cfg.Auth == "gh",
-		"signedIn": a.gh != nil,
-		"login":    login,
-		"items":    Visible(a.items, a.cfg, time.Now()),
-		"folders":  append([]string{}, a.cfg.Folders...),
-		"repos":    len(a.repos),
-		"scanning": a.scanning,
-		"syncing":  a.syncing,
-		"browsers": a.browsers,
-		"browser":  a.cfg.Browser,
-		"toasts":   !a.cfg.ToastsOff,
-		"lastSync": last,
-		"error":    a.err,
-		"asking":   a.pending != "",
+		"type":        "state",
+		"code":        code,
+		"accepted":    a.accepted(),
+		"prereqs":     a.pre,
+		"herdr":       herdrAvailable(),
+		"agent":       a.cfg.Agent,
+		"notice":      a.notice,
+		"gh":          a.hasGh,
+		"clientId":    a.clientID(),
+		"viaGh":       a.cfg.Auth == "gh",
+		"signedIn":    a.gh != nil,
+		"login":       login,
+		"items":       Visible(a.items, a.cfg, now),
+		"hidden":      CountHidden(a.items, a.cfg, now),
+		"muted":       muted,
+		"todoFolders": todoFolders,
+		"folders":     append([]string{}, a.cfg.Folders...),
+		"repos":       len(a.repos),
+		"scanning":    a.scanning,
+		"syncing":     a.syncing,
+		"browsers":    a.browsers,
+		"browser":     a.cfg.Browser,
+		"toasts":      !a.cfg.ToastsOff,
+		"lastSync":    last,
+		"error":       a.err,
+		"asking":      a.pending != "",
 	})
 }

@@ -15,7 +15,10 @@ import (
 // Repo is a local clone or worktree.
 type Repo struct {
 	Path, Branch string
+	Root         string   // the folder from Settings that this clone was found in
 	Slugs        []string // lower-case owner/repo, one per GitHub remote
+	Changed      []string // files with uncommitted or unpushed changes; filled during a sync, names only
+	Todos        []Todo   // TODO notes in lines added on this branch; only where scanning is turned on
 }
 
 const maxDepth = 6
@@ -57,7 +60,7 @@ func scanRepos(roots []string) []Repo {
 				return nil
 			}
 			if slugs := parseRemotes(remotes); len(slugs) > 0 {
-				repos = append(repos, Repo{Path: path, Slugs: slugs})
+				repos = append(repos, Repo{Path: path, Root: root, Slugs: slugs})
 			}
 			return nil
 		})
@@ -73,6 +76,48 @@ func refreshBranches(repos []Repo) {
 			b = "" // detached or gone
 		}
 		repos[i].Branch = b
+	}
+}
+
+// changedFiles lists the names of files changed here and not pushed yet: uncommitted
+// changes, plus commits ahead of the upstream branch. Contents are never read.
+func changedFiles(dir string) []string {
+	var files []string
+	seen := map[string]bool{}
+	for _, args := range [][]string{
+		{"-c", "core.quotepath=off", "diff", "--name-only", "HEAD"},
+		{"-c", "core.quotepath=off", "diff", "--name-only", "@{upstream}...HEAD"}, // fails without an upstream, which is fine
+	} {
+		out, err := git(dir, args...)
+		if err != nil {
+			continue
+		}
+		for _, f := range strings.Split(out, "\n") {
+			if f = strings.TrimSpace(f); f != "" && !seen[f] {
+				seen[f] = true
+				files = append(files, f)
+			}
+		}
+	}
+	return files
+}
+
+// refreshChanges reads local changes, but only in clones that a task with a file list points at.
+func refreshChanges(repos []Repo, tasks []Task) {
+	want := map[string]bool{}
+	for _, t := range tasks {
+		if len(t.Files) > 0 {
+			want[strings.ToLower(t.Repo)], want[strings.ToLower(t.HeadRepo)] = true, true
+		}
+	}
+	for i := range repos {
+		repos[i].Changed = nil
+		for _, s := range repos[i].Slugs {
+			if want[s] {
+				repos[i].Changed = changedFiles(repos[i].Path)
+				break
+			}
+		}
 	}
 }
 

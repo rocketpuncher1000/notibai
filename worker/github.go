@@ -20,6 +20,7 @@ type Task struct {
 	URL, Title, Repo, HeadRepo, Branch, Checks string
 	Source                                     string // review, assigned, mentioned, authored, notification
 	Updated                                    time.Time
+	Files                                      []string // paths a pull request changes; first 100
 }
 
 type Result struct {
@@ -121,6 +122,7 @@ const query = `query($review:String!,$assigned:String!,$mentioned:String!,$autho
 fragment t on SearchResultItem{
  ... on Issue{url title updatedAt repository{nameWithOwner}}
  ... on PullRequest{url title updatedAt repository{nameWithOwner} headRefName headRepository{nameWithOwner}
+  files(first:100){nodes{path}}
   commits(last:1){nodes{commit{statusCheckRollup{state}}}}}
 }`
 
@@ -130,6 +132,7 @@ type node struct {
 	Repository     struct{ NameWithOwner string }
 	HeadRefName    string
 	HeadRepository *struct{ NameWithOwner string }
+	Files          *struct{ Nodes []struct{ Path string } }
 	Commits        struct {
 		Nodes []struct {
 			Commit struct {
@@ -184,6 +187,11 @@ func (c *Client) search(ctx context.Context) ([]Task, string, error) {
 			t := Task{URL: n.URL, Title: n.Title, Repo: n.Repository.NameWithOwner, Updated: n.UpdatedAt, Source: source, Branch: n.HeadRefName}
 			if n.HeadRepository != nil {
 				t.HeadRepo = n.HeadRepository.NameWithOwner
+			}
+			if n.Files != nil {
+				for _, f := range n.Files.Nodes {
+					t.Files = append(t.Files, f.Path)
+				}
 			}
 			if len(n.Commits.Nodes) > 0 && n.Commits.Nodes[0].Commit.StatusCheckRollup != nil {
 				t.Checks = n.Commits.Nodes[0].Commit.StatusCheckRollup.State
