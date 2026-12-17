@@ -22,6 +22,8 @@ type Config struct {
 	Spaces    map[string]string    `json:"workspaces"` // task to herdr workspace
 	Terms     int                  `json:"terms"`      // version of the terms accepted
 	ToastsOff bool                 `json:"toastsOff"`
+	SoundOff  bool                 `json:"soundOff"` // no ping for new tasks
+	PopupOff  bool                 `json:"popupOff"` // do not show a hidden widget for new tasks
 	Pinned    map[string]bool      `json:"pinned"`
 	Muted     map[string]bool      `json:"muted"` // lower-case owner/repo kept out of the list and toasts
 	Todos     map[string]bool      `json:"todos"` // folderKey of each scanned folder where TODO scanning is on

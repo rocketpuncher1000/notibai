@@ -71,6 +71,7 @@
         <li>Hover a task, or tab to it, for <b>Pin</b>, <b>Snooze 4 hours</b> and <b>Done</b>. Done and Snooze show an Undo for six seconds.</li>
         <li>The <code>&#8943;</code> menu has snoozes for 1 hour, 4 hours or until tomorrow morning, <b>Copy link</b>, <b>Mute repository</b> and <b>Open in herdr</b>.</li>
         <li>Keys: arrow keys move between tasks, <code>P</code> pins, <code>S</code> snoozes 4 hours, <code>D</code> marks done, <code>Esc</code> closes a menu.</li>
+        <li>Double-click the header to retract the widget into the island, and double-click the island to open it again. You can drag the island from anywhere on it.</li>
         <li><b>Restore</b> in the footer brings back everything you marked done or snoozed. It only shows when something is hidden.</li>
         <li><b>Muted</b> repositories hide their tasks and toasts. Unmute them in Settings, Projects.</li>
       </ul>
@@ -84,7 +85,7 @@
         <li><b>Island:</b> a small pill with one focus task at a time.</li>
         <li><b>Full:</b> all three lists, and it retracts into the island.</li>
         <li>Dark, light or matching Windows. Always on top, in the tray, shown or hidden with <code>Ctrl+Alt+N</code>.</li>
-        <li>Windows notifications for new review requests.</li>
+        <li><b>New-task alerts</b>: a sound, a Windows toast and a pop-up of the hidden widget when a review request arrives, or a mention or assignment in a cloned project. Each is its own switch under &ldquo;New tasks that need you&rdquo;. The sound is your Windows notification sound, and Test plays it.</li>
         <li><b>Start NotiBai with Windows</b> in Settings, General. It works in the installed app.</li>
       </ul>
       <h3>Open a task</h3>
@@ -104,6 +105,7 @@
     <section id="help">
       <h2>Troubleshooting</h2>
       <p><b>Focus is empty:</b> add the folder that holds your clone in Settings, Projects.</p>
+      <p><b>No sound:</b> the ping uses the Windows notification sound, so check that it is not set to None in Sound settings, and that Windows is not on Do Not Disturb. The first sync after NotiBai starts is always silent.</p>
       <p><b>A repository went quiet:</b> you may have muted it. Check Settings, Projects, Muted repositories.</p>
       <p><b>No TODOs show up:</b> tick TODOs on the folder, check out a feature branch (not main or master) and make sure a pull request exists for it, since notes appear on the &ldquo;Your branch&rdquo; row.</p>
       <p><b>A private task shows 404 in the browser:</b> choose the browser profile signed in to the right account, in Settings, Open with.</p>

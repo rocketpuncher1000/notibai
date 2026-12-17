@@ -315,6 +315,16 @@ func (a *app) handle(c command, startScan, startSync func()) {
 	case "setToasts":
 		a.cfg.ToastsOff = !c.On
 		a.save()
+	case "setSound":
+		a.cfg.SoundOff = !c.On
+		a.save()
+	case "setPopup":
+		a.cfg.PopupOff = !c.On
+		a.save()
+	case "testSound":
+		if !playPing() {
+			a.notice = "Windows could not play a sound."
+		}
 	case "open":
 		if a.cfg.Browser == "" || findBrowser(a.browsers, a.cfg.Browser) == nil {
 			a.pending = c.ID
@@ -513,17 +523,14 @@ func (a *app) apply(r syncResult) {
 	}
 	a.items = Rank(r.res.Tasks, a.repos)
 
-	current := map[string]bool{}
-	for _, it := range a.items {
-		if it.Rank != rankReview {
-			continue
-		}
-		current[it.ID] = true
-		if a.seen != nil && !a.seen[it.ID] && !a.cfg.ToastsOff && !isMuted(it, a.cfg) {
-			a.out.Encode(map[string]string{"type": "toast", "title": "Review requested", "body": it.Repo + ": " + it.Title})
-		}
-	}
+	fresh, current := newAlerts(a.items, a.seen, a.cfg, time.Now())
 	a.seen = current
+	if len(fresh) > 0 {
+		if !a.cfg.SoundOff {
+			go playPing()
+		}
+		a.out.Encode(alertMessage(fresh, a.cfg))
+	}
 }
 
 func (a *app) open(id string) {
@@ -637,6 +644,8 @@ func (a *app) emit() {
 		"browsers":    a.browsers,
 		"browser":     a.cfg.Browser,
 		"toasts":      !a.cfg.ToastsOff,
+		"sound":       !a.cfg.SoundOff,
+		"popup":       !a.cfg.PopupOff,
 		"lastSync":    last,
 		"error":       a.err,
 		"asking":      a.pending != "",

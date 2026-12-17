@@ -71,14 +71,38 @@ fn startup(_enable: Option<bool>) -> Result<bool, String> {
 
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_focusable(true);
         let _ = w.show();
         let _ = w.set_focus();
+    }
+}
+
+/// The pop-up for a new task. "show" puts the hidden widget on screen without taking keyboard
+/// focus from whatever is being typed in, "keep" lets the person start using it, and "hide"
+/// puts it away again.
+#[tauri::command]
+fn popup(app: AppHandle, mode: String) {
+    let Some(w) = app.get_webview_window("main") else { return };
+    match mode.as_str() {
+        "show" => {
+            let _ = w.set_focusable(false);
+            let _ = w.show();
+        }
+        "keep" => {
+            let _ = w.set_focusable(true);
+            let _ = w.set_focus();
+        }
+        _ => {
+            let _ = w.set_focusable(true);
+            let _ = w.hide();
+        }
     }
 }
 
 fn toggle(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         if w.is_visible().unwrap_or(false) {
+            let _ = w.set_focusable(true);
             let _ = w.hide();
         } else {
             show(app);
@@ -101,7 +125,7 @@ fn main() {
                 })
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![send, uninstall, startup])
+        .invoke_handler(tauri::generate_handler![send, uninstall, startup, popup])
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
@@ -121,13 +145,24 @@ fn main() {
                             let Ok(msg) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
                                 continue;
                             };
-                            if msg["type"] == "toast" {
-                                let _ = handle
-                                    .notification()
-                                    .builder()
-                                    .title(msg["title"].as_str().unwrap_or("NotiBai"))
-                                    .body(msg["body"].as_str().unwrap_or(""))
-                                    .show();
+                            if msg["type"] == "alert" {
+                                if msg["toast"].as_bool().unwrap_or(false) {
+                                    let _ = handle
+                                        .notification()
+                                        .builder()
+                                        .title(msg["title"].as_str().unwrap_or("NotiBai"))
+                                        .body(msg["body"].as_str().unwrap_or(""))
+                                        .show();
+                                }
+                                // The UI shrinks the window to an island first, then asks to show it, so the
+                                // full widget never flashes up. It hides it again after a few seconds.
+                                let mut payload = msg.clone();
+                                let hidden = handle
+                                    .get_webview_window("main")
+                                    .map(|w| !w.is_visible().unwrap_or(true))
+                                    .unwrap_or(false);
+                                payload["wasHidden"] = serde_json::Value::Bool(hidden);
+                                let _ = handle.emit("alert", payload);
                             } else {
                                 let name = if msg["type"] == "wiped" { "wiped" } else { "worker" };
                                 let _ = handle.emit(name, msg);

@@ -131,7 +131,13 @@
     <div class="pane" data-pane="general">
       <label class="card">Display <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match Windows</option></select></label>
       <label class="card">Layout <select id="layout"><option value="full">Full widget</option><option value="island">Island</option></select></label>
-      <label class="check"><input type="checkbox" id="toasts"> Windows toasts for review requests</label>
+      <div class="card">
+        <h3>New tasks that need you</h3>
+        <p class="muted">Review requests, and mentions and assignments in cloned projects.</p>
+        <label class="check"><input type="checkbox" id="toasts"> Show a Windows toast</label>
+        <label class="check"><input type="checkbox" id="sound"> Play a sound <button id="testSound" type="button" class="link">Test</button></label>
+        <label class="check"><input type="checkbox" id="popup"> Show the widget when it is hidden</label>
+      </div>
       <label class="check" id="startupRow"><input type="checkbox" id="startup"> Start NotiBai with Windows</label>
       <p class="muted">Ctrl+Alt+N shows or hides the widget. In the list: arrow keys move, P pins, S snoozes, D marks done.</p>
       <div class="card">

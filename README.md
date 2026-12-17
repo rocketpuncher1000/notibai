@@ -52,6 +52,8 @@ On first use the app lists prerequisites and asks you to accept the privacy poli
 
 - Each task has a round badge: mango needs you, sea is on your machine, coral has failing checks, grey is the rest. From four tasks on, the list is grouped under small headings.
 - Hover a task, or tab to it, for **Pin**, **Snooze 4 hours** and **Done**. **Done** and **Snooze** show an Undo for six seconds.
+- **Moving and resizing:** double-click the header to retract the widget into the one-task island, and double-click the island to open it again. The island moves when dragged from anywhere on it.
+- **New-task alerts:** when a review request arrives, or a mention or assignment in a cloned project, NotiBai plays your Windows notification sound, shows a toast, and, if the widget is hidden, shows it as an island for a few seconds with the task highlighted. Each of the three is a switch in Settings, General. The pop-up does not take keyboard focus and stays while the pointer is on it. The first sync after NotiBai starts is silent, and muted, snoozed and done tasks never alert.
 - The `...` menu has longer snoozes, **Copy link**, **Mute repository** and **Open in herdr**. Muted repositories are listed, and can be unmuted, in Settings under Projects. Their tasks and toasts are hidden.
 - Keys: arrows move between tasks, `P` pins, `S` snoozes 4 hours, `D` marks done, `Esc` closes a menu.
 - A green "3 files" chip means the pull request changes files you have also changed in that clone and not pushed yet. Only file names are read, never contents.
@@ -62,7 +64,7 @@ On first use the app lists prerequisites and asks you to accept the privacy poli
 ## Layout
 
 - `worker/` Go: GitHub sync, repo scan, ranking, settings, browser launch
-- `src-tauri/` Rust: window, tray, shortcut, toasts
+- `src-tauri/` Rust: window, tray, shortcut, toasts and the pop-up for new tasks
 - `ui/` widget HTML, CSS and JS
 
 Settings are saved in `%APPDATA%\NotiBai\config.json`. The token is saved in Windows Credential Manager.

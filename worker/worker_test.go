@@ -123,3 +123,42 @@ func TestMutedAndHiddenCount(t *testing.T) {
 		t.Errorf("hidden = %d, want 2", n)
 	}
 }
+
+func TestNewAlerts(t *testing.T) {
+	now := time.Now()
+	items := []Item{
+		{ID: "rev", Kind: "review", Repo: "acme/api", Title: "Add limits", Reason: "Review requested"},
+		{ID: "mention-local", Kind: "mention", Local: true},
+		{ID: "mention-far", Kind: "mention"},
+		{ID: "branch", Kind: "branch", Local: true},
+		{ID: "muted", Kind: "review", Repo: "acme/noisy"},
+		{ID: "snoozed", Kind: "review", Repo: "acme/api"},
+		{ID: "old", Kind: "assigned", Local: true},
+	}
+	cfg := Config{Muted: map[string]bool{"acme/noisy": true}, Snoozed: map[string]time.Time{"snoozed": now.Add(time.Hour)}}
+
+	if fresh, cur := newAlerts(items, nil, cfg, now); len(fresh) != 0 || len(cur) != 5 {
+		t.Errorf("the first sync must stay quiet but remember: fresh %d, remembered %d", len(fresh), len(cur))
+	}
+	fresh, cur := newAlerts(items, map[string]bool{"old": true}, cfg, now)
+	if len(fresh) != 2 || fresh[0].ID != "rev" || fresh[1].ID != "mention-local" {
+		t.Errorf("fresh = %+v", fresh)
+	}
+	if again, _ := newAlerts(items, cur, cfg, now); len(again) != 0 {
+		t.Errorf("the same tasks must not ring twice: %+v", again)
+	}
+	if !cur["muted"] || !cur["snoozed"] {
+		t.Error("muted and snoozed tasks are remembered so they stay quiet when they come back")
+	}
+}
+
+func TestAlertMessage(t *testing.T) {
+	one := alertMessage([]Item{{ID: "a", Repo: "acme/api", Title: "Add limits", Reason: "Review requested"}}, Config{})
+	if one["title"] != "Review requested" || one["body"] != "acme/api: Add limits" || one["toast"] != true || one["popup"] != true {
+		t.Errorf("one task: %v", one)
+	}
+	two := alertMessage([]Item{{ID: "a", Repo: "r", Title: "t", Reason: "Mentioned you"}, {ID: "b"}}, Config{ToastsOff: true, PopupOff: true})
+	if two["title"] != "2 new tasks need you" || two["count"] != 2 || two["toast"] != false || two["popup"] != false {
+		t.Errorf("two tasks: %v", two)
+	}
+}

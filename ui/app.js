@@ -8,6 +8,15 @@ let tab = 'focus';
 let showSettings = false;
 let openMenu = null;
 
+// A new task that needs you gets a glow for a few seconds. If the widget was hidden, it is shown as
+// an island for the same time, then hidden again, unless the pointer is on it.
+const FRESH_MS = 9000;
+let fresh = null; // { id, until }
+let popup = false;
+let popupTimer = 0;
+const isFresh = (id) => !!fresh && fresh.id === id && Date.now() < fresh.until;
+const freshItem = () => (fresh && Date.now() < fresh.until ? state?.items.find((i) => i.id === fresh.id) : null);
+
 const send = (cmd, extra = {}) =>
   invoke('send', { line: JSON.stringify({ cmd, ...extra }) }).catch((e) => showError(String(e)));
 
@@ -153,7 +162,7 @@ function quickButton(name, label, className, onClick) {
 // One row per task. Pin, snooze and done appear on hover or focus; the rest stays behind the menu button.
 function card(item) {
   const k = kindOf(item);
-  const li = el('li', 'task tone-' + (item.failing ? 'coral' : k.tone));
+  const li = el('li', 'task tone-' + (item.failing ? 'coral' : k.tone) + (isFresh(item.id) ? ' fresh' : ''));
   li.dataset.id = item.id;
 
   const badge = el('span', 'badge');
@@ -410,7 +419,45 @@ win.onMoved?.(async ({ payload }) => {
   localStorage.setItem('spot', JSON.stringify({ center: payload.x + Math.round(size.width / 2), y: payload.y }));
 });
 
+function keepPopup() {
+  if (popup) invoke('popup', { mode: 'keep' });
+  stopPopup();
+}
+
+function stopPopup() {
+  clearTimeout(popupTimer);
+  popup = false;
+}
+
+function endPopup() {
+  if ($('island').matches(':hover')) { popupTimer = setTimeout(endPopup, 2500); return; }
+  stopPopup();
+  invoke('popup', { mode: 'hide' });
+  render();
+}
+
+// Opening the widget yourself, by hotkey or tray, ends the pop-up and keeps it open.
+win.onFocusChanged?.(({ payload }) => {
+  if (payload && popup) { stopPopup(); render(); }
+});
+
+listen('alert', ({ payload }) => {
+  fresh = { id: payload.id, until: Date.now() + FRESH_MS };
+  setTimeout(render, FRESH_MS + 100);
+  if (payload.wasHidden && payload.popup) {
+    popup = true;
+    clearTimeout(popupTimer);
+    popupTimer = setTimeout(endPopup, FRESH_MS);
+    render();
+    resizing.then(() => popup && invoke('popup', { mode: 'show' }));
+    return;
+  }
+  render();
+  requestAnimationFrame(() => document.querySelector('#items li.fresh')?.scrollIntoView({ block: 'nearest' }));
+});
+
 function choose(name) {
+  keepPopup(); // the person is using the widget now, so it stays
   layout = name;
   localStorage.setItem('layout', name);
   if (name === 'island') showSettings = false;
@@ -420,7 +467,9 @@ function choose(name) {
 function renderIsland() {
   const tasks = state.items.filter(filters.focus);
   nowIndex = tasks.length ? nowIndex % tasks.length : 0;
-  const item = tasks[nowIndex];
+  const spot = freshItem();
+  const item = spot || tasks[nowIndex];
+  $('island').classList.toggle('fresh', !!spot);
   const meta = $('nowMeta');
   let title = 'All clear';
   let note = 'No focus tasks';
@@ -446,10 +495,10 @@ function renderIsland() {
   $('nowTitle').textContent = title;
   meta.replaceChildren(...parts);
   meta.className = state.error ? 'failing' : tone ? 'tone-' + tone : '';
-  $('now').title = item ? `${title}\n${note}\nOpen on GitHub` : note;
+  $('now').title = item ? `${title}\n${note}\nClick to open on GitHub, double-click for all tasks, drag to move` : note;
   $('now').dataset.id = item?.id || '';
   $('grip').className = tone ? 'tone-' + tone : '';
-  $('next').hidden = tasks.length < 2;
+  $('next').hidden = tasks.length < 2 || !!spot;
   $('next').textContent = `${nowIndex + 1}/${tasks.length}`;
   $('islandHerdr').hidden = !item || !state.herdr;
 }
@@ -470,7 +519,7 @@ function renderWelcome() {
 function render() {
   if (!state) return;
   // Sign-in, first run and questions need the full widget.
-  const shown = !state.accepted || !state.signedIn || state.asking ? 'full' : layout;
+  const shown = !state.accepted || !state.signedIn || state.asking ? 'full' : popup ? 'island' : layout;
   useLayout(shown);
   $('island').hidden = shown !== 'island';
   $('panel').hidden = shown !== 'full';
@@ -547,6 +596,8 @@ function fillSettings() {
     $('browser').value = state.browser;
   }
   $('toasts').checked = state.toasts;
+  $('sound').checked = state.sound;
+  $('popup').checked = state.popup;
   $('agent').value = state.agent;
   $('herdrState').textContent = state.herdr
     ? 'herdr found. Use ⋯ on a task.'
@@ -598,10 +649,13 @@ $('browser').addEventListener('change', (e) => send('setBrowser', { browser: e.t
 $('agent').addEventListener('change', (e) => send('setAgent', { agent: e.target.value }));
 $('notice').addEventListener('click', () => send('dismissNotice'));
 $('toasts').addEventListener('change', (e) => send('setToasts', { on: e.target.checked }));
+$('sound').addEventListener('change', (e) => send('setSound', { on: e.target.checked }));
+$('popup').addEventListener('change', (e) => send('setPopup', { on: e.target.checked }));
+$('testSound').addEventListener('click', (e) => { e.preventDefault(); send('testSound'); });
 function openSettings(open = true) {
   if (!state?.accepted) return;
   showSettings = open;
-  if (open) { layout = 'full'; fillSettings(); }
+  if (open) { keepPopup(); layout = 'full'; fillSettings(); }
   render();
 }
 function showSection(name) {
@@ -627,7 +681,39 @@ $('restore').addEventListener('click', () => send('restore'));
 $('retract').addEventListener('click', () => choose('island'));
 $('expand').addEventListener('click', () => choose('full'));
 $('next').addEventListener('click', () => { nowIndex += 1; render(); });
-$('now').addEventListener('click', () => ($('now').dataset.id ? send('open', { id: $('now').dataset.id }) : choose('full')));
+// The task is the biggest part of the island, so it has to do three things: open on a click, expand on
+// a double-click, and move the widget when dragged. A mouse click waits a moment so a double-click
+// does not open the task first.
+let openTimer = 0;
+$('now').addEventListener('click', (e) => {
+  clearTimeout(openTimer);
+  if (e.detail >= 2) return choose('full');
+  const id = $('now').dataset.id;
+  if (!id) return choose('full');
+  if (e.detail === 0) return send('open', { id }); // keyboard: no need to wait
+  openTimer = setTimeout(() => send('open', { id }), 250);
+});
+let press = null;
+let dragged = false;
+$('now').addEventListener('pointerdown', (e) => {
+  dragged = false;
+  press = e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+});
+window.addEventListener('pointermove', (e) => {
+  if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+  press = null;
+  dragged = true;
+  clearTimeout(openTimer);
+  win.startDragging?.();
+});
+window.addEventListener('pointerup', () => { press = null; });
+$('now').addEventListener('click', (e) => { if (dragged) { dragged = false; e.stopImmediatePropagation(); } }, true);
+
+// Double-click the empty part of the island to open the full widget, or of the header to retract it.
+$('island').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) choose('full'); });
+document.querySelector('#panel > header').addEventListener('dblclick', (e) => {
+  if (!e.target.closest('button') && !$('retract').hidden) choose('island');
+});
 $('islandHerdr').addEventListener('click', () => send('herdr', { id: $('now').dataset.id }));
 $('agree').addEventListener('change', (e) => { $('accept').disabled = !e.target.checked; });
 $('accept').addEventListener('click', () => send('accept'));
