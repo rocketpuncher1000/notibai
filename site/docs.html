@@ -50,10 +50,10 @@
             <li><i>Sign in with GitHub:</i> needs the client ID of an OAuth app with Device Flow turned on.</li>
           </ul>
         </li>
-        <li><b>Add your project folders</b> in Settings, Folders. Every clone inside them is found.</li>
+        <li><b>Add your project folders</b> in Settings, Projects. Every clone inside them is found.</li>
         <li><b>Choose a browser</b> the first time you click a task. Pick the one signed in to your GitHub account.</li>
       </ol>
-      <p><b>Updating:</b> quit NotiBai from the tray, then run the newer installer. <b>Removing:</b> use Settings, General, Uninstall.</p>
+      <p><b>Updating:</b> quit NotiBai from the tray, then run the newer installer. Your settings and sign-in are kept. If the privacy text changed, you are asked to accept it again. <b>Reopening:</b> use the Start menu, the tray icon or <code>Ctrl+Alt+N</code>. <b>Removing:</b> use Settings, General, Uninstall.</p>
     </section>
 
     <section id="features">
@@ -63,7 +63,21 @@
         <li><b>Focus:</b> review requests, your branch’s pull request, mentions, assignments and pins, from cloned projects.</li>
         <li><b>Local:</b> all activity in cloned projects.</li>
         <li><b>Not cloned:</b> everything else, kept separate.</li>
-        <li><b>Why this?</b> Each task says why it is there. You can pin it, snooze it for four hours or mark it done.</li>
+        <li><b>Why this?</b> Each task has a round badge and a reason. Mango needs you (a review request, mention or assignment), sea is on your machine (your branch, activity in a clone), coral has failing checks, grey is everything else.</li>
+        <li>From four tasks up, the list is grouped under small headings such as Needs your review and On your branches.</li>
+      </ul>
+      <h3>Acting on a task</h3>
+      <ul>
+        <li>Hover a task, or tab to it, for <b>Pin</b>, <b>Snooze 4 hours</b> and <b>Done</b>. Done and Snooze show an Undo for six seconds.</li>
+        <li>The <code>&#8943;</code> menu has snoozes for 1 hour, 4 hours or until tomorrow morning, <b>Copy link</b>, <b>Mute repository</b> and <b>Open in herdr</b>.</li>
+        <li>Keys: arrow keys move between tasks, <code>P</code> pins, <code>S</code> snoozes 4 hours, <code>D</code> marks done, <code>Esc</code> closes a menu.</li>
+        <li><b>Restore</b> in the footer brings back everything you marked done or snoozed. It only shows when something is hidden.</li>
+        <li><b>Muted</b> repositories hide their tasks and toasts. Unmute them in Settings, Projects.</li>
+      </ul>
+      <h3>Your work, next to theirs</h3>
+      <ul>
+        <li><b>File overlap:</b> a green chip such as &ldquo;3 files&rdquo; means a pull request changes files you have also changed in that clone and not pushed yet. Only file names are read, and only the first 100 files of a pull request.</li>
+        <li><b>Branch TODOs (optional):</b> in Settings, Projects, tick <b>TODOs</b> on a folder. NotiBai then lists the <code>TODO</code> and <code>FIXME</code> notes in the lines you added on your checked-out branch, compared with the default branch and including uncommitted edits. They show as a chip and a list on the &ldquo;Your branch&rdquo; row, and never change ranking. It is off by default because it reads source text, on your computer only. A <code>TODO</code> inside a string also counts.</li>
       </ul>
       <h3>Widget</h3>
       <ul>
@@ -71,6 +85,7 @@
         <li><b>Full:</b> all three lists, and it retracts into the island.</li>
         <li>Dark, light or matching Windows. Always on top, in the tray, shown or hidden with <code>Ctrl+Alt+N</code>.</li>
         <li>Windows notifications for new review requests.</li>
+        <li><b>Start NotiBai with Windows</b> in Settings, General. It works in the installed app.</li>
       </ul>
       <h3>Open a task</h3>
       <ul>
@@ -81,13 +96,16 @@
       <ul>
         <li>Updates arrive about once a minute.</li>
         <li>The first 50 results of each search and 50 notifications are read.</li>
+        <li>Works with repositories on github.com only.</li>
         <li>Linux support is planned. VS Code and Orca support may come later.</li>
       </ul>
     </section>
 
     <section id="help">
       <h2>Troubleshooting</h2>
-      <p><b>Focus is empty:</b> add the folder that holds your clone in Settings, Folders.</p>
+      <p><b>Focus is empty:</b> add the folder that holds your clone in Settings, Projects.</p>
+      <p><b>A repository went quiet:</b> you may have muted it. Check Settings, Projects, Muted repositories.</p>
+      <p><b>No TODOs show up:</b> tick TODOs on the folder, check out a feature branch (not main or master) and make sure a pull request exists for it, since notes appear on the &ldquo;Your branch&rdquo; row.</p>
       <p><b>A private task shows 404 in the browser:</b> choose the browser profile signed in to the right account, in Settings, Open with.</p>
       <p><b>No “Open in herdr”:</b> install herdr, then restart NotiBai.</p>
       <p><b>Something else:</b> <a href="https://github.com/rocketpuncher1000/notibai/issues">open an issue</a>. Leave tokens and private repository names out of it.</p>

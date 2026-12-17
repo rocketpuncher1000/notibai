@@ -4,27 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NotiBai: your GitHub focus widget for Windows</title>
-  <meta name="description" content="A small Windows widget that shows the GitHub tasks for the projects on your computer.">
+  <meta name="description" content="A small always-on-top Windows widget that ranks your GitHub reviews, mentions and assignments by the projects you have cloned and the branch you are on.">
+  <meta name="theme-color" content="#08090b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NotiBai: your GitHub work, in focus">
+  <meta property="og:description" content="Reviews, mentions and assignments from the repos you actually work on, one glance away on your Windows desktop.">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/logo.svg">
-  <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="landing.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=4">
   <script src="preview.js" defer></script>
 </head>
 <body>
   <header class="wrap bar">
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"> NotiBai</a>
-    <nav><a href="#idea">Why NotiBai</a><a href="docs.html">Docs</a><a href="https://github.com/rocketpuncher1000/notibai">GitHub &#8599;</a></nav>
+    <nav><a href="#signals">How it ranks</a><a href="#new">What&rsquo;s new</a><a href="#faq">FAQ</a><a href="docs.html">Docs</a><a href="https://github.com/rocketpuncher1000/notibai">GitHub &#8599;</a></nav>
   </header>
 
   <main>
     <section class="wrap hero">
       <div>
-        <p class="label">GitHub widget for Windows</p>
+        <p class="label">GitHub widget for Windows &middot; v0.6</p>
         <h1>Your GitHub<br>work, <em>in focus.</em></h1>
-        <p class="lead">See reviews, mentions and assignments from the repos you work on, right on your desktop.</p>
-        <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a></p>
+        <p class="lead">NotiBai ranks your reviews, mentions and assignments by what is actually cloned and checked out on your PC, and keeps the next one a glance away.</p>
+        <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="#new">See what&rsquo;s new</a></p>
         <p class="small">64-bit &nbsp;&middot;&nbsp; Also available for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a></p>
         <p class="small">This pilot installer is unsigned. Windows may show a warning.</p>
+        <ul class="trust" aria-label="Privacy at a glance">
+          <li>No NotiBai server, no analytics</li>
+          <li>Token kept in Windows Credential Manager</li>
+          <li>Reads code only where you switch it on</li>
+        </ul>
       </div>
       <div class="preview" data-mode="island" role="group" aria-label="Widget demo">
         <div class="screen" role="img" aria-label="Compact widget showing a review request">
@@ -32,23 +42,27 @@
             <img class="island" src="assets/island.png" alt="">
             <div class="queue">
               <div class="toolbar">
-                <img src="assets/logo.svg" width="22" alt=""><strong>NotiBai</strong>
-                <span>Synced just now</span><i>&#9881;&#xfe0e;</i><i>&#8963;</i>
+                <img src="assets/logo.svg" width="22" alt="">
+                <span class="ttl"><strong>NotiBai</strong><small>3 tasks need you</small></span>
+                <i>&#9881;&#xfe0e;</i><i>&#8963;</i>
               </div>
               <div class="tabs"><b>Focus 3</b><span>Local 3</span><span>Not cloned 1</span></div>
-              <div class="task">
-                <strong>Add rate limiting to the sign-in route</strong>
-                <time>18m</time><b>Review requested</b> acme/api
+              <div class="task mango">
+                <i class="badge"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></i>
+                <span class="txt"><strong>Add rate limiting to the sign-in route</strong><span class="meta"><b>Review requested</b><u>3 files</u>acme/api</span></span>
+                <time>18m</time>
               </div>
-              <div class="task">
-                <strong>Login flow with device code</strong>
-                <time>36m</time><b>Your branch</b> acme/api
+              <div class="task sea">
+                <i class="badge"><svg viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg></i>
+                <span class="txt"><strong>Login flow with device code</strong><span class="meta"><b>Your branch</b><u class="quiet">3 TODOs</u>acme/api</span></span>
+                <time>36m</time>
               </div>
-              <div class="task">
-                <strong>Resume playback on Android</strong>
-                <time>55m</time><b>Assigned to you</b> acme/player
+              <div class="task mango">
+                <i class="badge"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></i>
+                <span class="txt"><strong>Resume playback on Android</strong><span class="meta"><b>Assigned to you</b>acme/player</span></span>
+                <time>55m</time>
               </div>
-              <div class="sync"><span>3 local repositories</span> Refresh &nbsp; Restore all</div>
+              <div class="sync"><span><i class="dot"></i>Synced 2m ago &middot; 3 repos</span></div>
             </div>
           </div>
         </div>
@@ -63,6 +77,27 @@
       </div>
     </section>
 
+    <section class="wrap signals" id="signals">
+      <div class="intro">
+        <p class="label">How it ranks</p>
+        <h2>Every task says why it is there.</h2>
+        <p class="lead">A round badge and one colour tell you what a task wants from you before you read its title. No red dots, no unread counts, no noise from repos you never open.</p>
+        <dl class="legend">
+          <div><dt><i class="swatch mango"></i>Mango</dt><dd>Needs you: a review request, a mention or an assignment.</dd></div>
+          <div><dt><i class="swatch sea"></i>Sea</dt><dd>It is on your machine: your checked-out branch, or activity in a local clone.</dd></div>
+          <div><dt><i class="swatch coral"></i>Coral</dt><dd>Something is failing. The badge turns coral and a &ldquo;CI failing&rdquo; chip appears.</dd></div>
+          <div><dt><i class="swatch muted"></i>Grey</dt><dd>Everything else, kept in its own &ldquo;Not cloned&rdquo; tab.</dd></div>
+        </dl>
+      </div>
+      <figure class="rows" aria-label="Sample task rows, one for each colour">
+        <div class="row mango"><i class="badge"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></i><span class="txt"><strong>Add rate limiting to the sign-in route</strong><span class="meta"><b>Review requested</b><u>3 files</u>acme/api</span></span><time>18m</time></div>
+        <div class="row coral"><i class="badge"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01"/></svg></i><span class="txt"><strong>Fix flaky payment webhook retries</strong><span class="meta"><b class="mango">Review requested</b><u class="bad">CI failing</u>acme/billing</span></span><time>42m</time></div>
+        <div class="row sea"><i class="badge"><svg viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg></i><span class="txt"><strong>Login flow with device code</strong><span class="meta"><b>Your branch</b><u class="quiet">3 TODOs</u>acme/api</span></span><time>36m</time></div>
+        <div class="row mango"><i class="badge"><svg viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg></i><span class="txt"><strong>Which retry policy do we want for the exporter?</strong><span class="meta"><b>Mentioned you</b>acme/exporter</span></span><time>3h</time></div>
+        <div class="row muted"><i class="badge"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><span class="txt"><strong>Update contributing guide</strong><span class="meta"><b>Subscribed</b>acme/docs</span></span><time>2d</time></div>
+      </figure>
+    </section>
+
     <section class="wrap features" id="idea">
       <p class="label">Why NotiBai</p>
       <h2>Several projects. One of you.</h2>
@@ -70,18 +105,66 @@
         <article>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11zM7 13h10m-10 3h6"/></svg>
           <h3>Local projects first</h3>
-          <p>See work from repositories you&rsquo;ve cloned and branches you&rsquo;ve checked out. Other repositories stay in a separate tab.</p>
+          <p>Point NotiBai at the folders that hold your clones. Work from those repositories and the branch you have checked out comes first. Everything else waits in its own tab.</p>
         </article>
         <article>
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 7h1m3 0h1"/></svg>
           <h3>One task or the full list</h3>
-          <p>Switch between a compact island and the full queue. Keep it on top in light or dark mode, or hide it with a shortcut.</p>
+          <p>A compact island shows the next task. Expand it for the full queue, grouped by why each task is there. Dark, light or match Windows, always on top, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> to hide.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 8l2 4-2 4-2-4z"/></svg>
+          <h3>Act without leaving the list</h3>
+          <p>Hover a task to pin it, snooze it or mark it done, with an Undo for six seconds. Arrow keys move, <kbd>P</kbd> <kbd>S</kbd> <kbd>D</kbd> act. Longer snoozes and copy link sit in the menu.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h10v10H9zM5 15V5h10"/></svg>
+          <h3>See what collides with your work</h3>
+          <p>A pull request that changes files you have edited and not pushed gets a &ldquo;3 files&rdquo; chip, so you know a review or merge will touch your own changes. Only file names are read.</p>
         </article>
         <article>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
           <h3>Open a task in herdr</h3>
-          <p>Give each task its own workspace with your coding agent ready. You decide when to send the prompt.</p>
+          <p>Give each task its own workspace with your coding agent ready, and a separate git worktree for pull requests. You decide when to send the prompt.</p>
         </article>
+        <article>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8c0 2.2.5 3.8 1.2 5M6.3 6.3C6.1 6.8 6 7.4 6 8c0 7-3 9-3 9h14M10.3 21a1.9 1.9 0 0 0 3.4 0M2 2l20 20"/></svg>
+          <h3>Quiet when you want it</h3>
+          <p>Mute a noisy repository and its tasks and toasts disappear, until you unmute it in Settings. Toasts are only for new review requests.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap gallery" aria-label="Screenshots">
+      <figure><img src="assets/grouped.png" width="340" height="500" alt="The full widget on a busy day: tasks grouped under Pinned, Needs your review, On your branches and Mentions and assignments, with a failing CI chip and a file overlap chip."><figcaption><b>Grouped when it gets busy.</b> Headings appear from four tasks up, so a short list stays clean.</figcaption></figure>
+      <figure><img src="assets/menu.png" width="340" height="500" alt="A task menu open, listing TODO and FIXME notes left on the branch, snooze choices, copy link, mute repository and Open in herdr."><figcaption><b>Everything for a task in one menu.</b> Notes you left on the branch, snooze, copy link, mute and herdr.</figcaption></figure>
+      <figure><img src="assets/light.png" width="340" height="500" alt="The widget in light mode with three tasks."><figcaption><b>Dark, light or match Windows.</b> Every colour keeps at least 4.5:1 contrast.</figcaption></figure>
+    </section>
+
+    <section class="wrap whatsnew" id="new">
+      <p class="label">What&rsquo;s new in 0.6</p>
+      <h2>A calmer list, and new ways to cut the noise.</h2>
+      <div class="split">
+        <div>
+          <h3>Redesigned list</h3>
+          <ul class="ticks">
+            <li>Round badges and one colour per reason, plus a &ldquo;3 tasks need you&rdquo; summary.</li>
+            <li>Pin, snooze and done on hover or keyboard focus, with Undo.</li>
+            <li>Grouped headings, loading placeholders and a useful empty state.</li>
+            <li>Footer shows sync status, and Restore appears only when something is hidden.</li>
+            <li>Arrow keys, <kbd>P</kbd>, <kbd>S</kbd>, <kbd>D</kbd> and <kbd>Esc</kbd>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>New abilities</h3>
+          <ul class="ticks">
+            <li><b>Mute a repository</b> and manage the list in Settings.</li>
+            <li><b>File overlap</b> chips for pull requests that touch files you changed.</li>
+            <li><b>Branch TODOs:</b> opt in per folder to list the <code>TODO</code> and <code>FIXME</code> notes you added on your branch. Off by default.</li>
+            <li><b>Start with Windows</b> from Settings, General.</li>
+            <li>Snooze for 1 hour, 4 hours or until tomorrow.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -97,11 +180,29 @@
       <p><a href="docs.html">Read the installation guide</a></p>
       </div>
       <div><h2>Your data</h2>
-      <p>No analytics and no NotiBai server. Your settings stay on your computer, and the app talks to GitHub.</p>
+      <p>No analytics and no NotiBai server. Settings stay on your computer, the token lives in Windows Credential Manager, and the app only talks to GitHub.</p>
+      <p>NotiBai reads git remotes, branch names and the names of files you changed. It reads the lines you added on a branch only in folders where you turn on TODOs, and never sends them anywhere.</p>
       </div>
+    </section>
+
+    <section class="wrap faq" id="faq">
+      <p class="label">FAQ</p>
+      <h2>Quick answers</h2>
+      <details><summary>Does NotiBai read my source code?</summary><p>Not by default. It reads git remotes, branch names and the names of files you changed, to match tasks to your clones. If you tick TODOs on a folder in Settings, it also reads the lines you added on your current branch in that folder, on your computer, to find <code>TODO</code> and <code>FIXME</code> notes. Nothing read this way is sent anywhere.</p></details>
+      <details><summary>How do I sign in?</summary><p>Three ways: reuse your GitHub CLI sign-in, paste a classic token with the <code>repo</code> and <code>notifications</code> scopes, or use Device Flow with your own OAuth app. The token is stored in Windows Credential Manager, except with the CLI, where NotiBai does not store it at all.</p></details>
+      <details><summary>Does it work with GitHub Enterprise or GitLab?</summary><p>Not yet. NotiBai works with repositories on github.com only.</p></details>
+      <details><summary>Why is my task not in Focus?</summary><p>Focus shows tasks from repositories cloned inside the folders you added in Settings. Add the folder that holds the clone, or look in the Not cloned tab.</p></details>
+      <details><summary>Why does Windows warn me about the installer?</summary><p>This pilot build is not code-signed yet, so SmartScreen may stop it. Choose More info, then Run anyway, if you trust the download.</p></details>
+      <details><summary>Which systems are supported?</summary><p>Windows 10 and 11, as 64-bit, 32-bit and ARM64 installers. Linux support is planned.</p></details>
+    </section>
+
+    <section class="wrap cta">
+      <h2>Get your <em>focus</em> back.</h2>
+      <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="docs.html">Read the docs</a></p>
+      <p class="small">Also for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a>.</p>
     </section>
   </main>
 
-  <footer class="wrap small">Pilot software, provided as is. Preview uses sample data. Linux support is planned.</footer>
+  <footer class="wrap small">Pilot software, provided as is. Screenshots and the demo use sample data. Linux support is planned. &nbsp;<a href="docs.html">Docs</a> &middot; <a href="https://github.com/rocketpuncher1000/notibai">GitHub</a></footer>
 </body>
 </html>
