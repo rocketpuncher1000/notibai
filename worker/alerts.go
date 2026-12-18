@@ -7,9 +7,13 @@ import (
 	"unsafe"
 )
 
-// alertKind is true for the tasks that ask something of you: review requests anywhere,
-// and mentions and assignments in repositories cloned on this computer.
+// alertKind is true for the tasks that ask something of you: review requests anywhere, new comments
+// from somebody else on what you opened or joined, and mentions and assignments in repositories
+// cloned on this computer.
 func alertKind(it Item) bool {
+	if it.comment != "" {
+		return true // a reply is news whatever else the task is
+	}
 	switch it.Kind {
 	case "review":
 		return true
@@ -17,6 +21,15 @@ func alertKind(it Item) bool {
 		return it.Local
 	}
 	return false
+}
+
+// alertKey identifies what an alert is about. A comment is new each time it is a different comment,
+// even on a task that was already known.
+func alertKey(it Item) string {
+	if it.comment != "" {
+		return it.ID + " " + it.comment
+	}
+	return it.ID
 }
 
 // newAlerts returns the tasks that appeared since the last sync and are worth an alert,
@@ -29,8 +42,9 @@ func newAlerts(items []Item, seen map[string]bool, cfg Config, now time.Time) ([
 		if !alertKind(it) {
 			continue
 		}
-		current[it.ID] = true
-		if seen != nil && !seen[it.ID] && !isMuted(it, cfg) && !isHidden(it, cfg, now) {
+		key := alertKey(it)
+		current[key] = true
+		if seen != nil && !seen[key] && !isMuted(it, cfg) && !isHidden(it, cfg, now) {
 			fresh = append(fresh, it)
 		}
 	}
@@ -42,6 +56,9 @@ func newAlerts(items []Item, seen map[string]bool, cfg Config, now time.Time) ([
 func alertMessage(fresh []Item, cfg Config) map[string]any {
 	top := fresh[0]
 	title, body := top.Reason, top.Repo+": "+top.Title
+	if top.comment != "" {
+		title = top.Commenter + " commented"
+	}
 	if len(fresh) > 1 {
 		title, body = strconv.Itoa(len(fresh))+" new tasks need you", top.Reason+": "+body
 	}

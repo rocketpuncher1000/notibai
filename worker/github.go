@@ -20,6 +20,8 @@ type Task struct {
 	URL, Title, Repo, HeadRepo, Branch, Checks string
 	Source                                     string // review, assigned, mentioned, authored, new, notification
 	Author                                     string // who opened it, when known
+	CommentAPI                                 string // API address of the latest comment on a notification where someone may have replied
+	Commenter                                  string // who wrote the newest comment, when it was not you
 	Updated                                    time.Time
 	Files                                      []string // paths a pull request changes; first 100
 }
@@ -42,6 +44,7 @@ type Client struct {
 	pollEvery    time.Duration
 	moreNotes    bool
 	authors      map[string]string // page URL to who opened it, for items that only came from notifications
+	comments     map[string]string // comment API address to who wrote it; "" when it could not be read
 	NewPRs       []string          // owner/repo of cloned repositories to look for new pull requests in; empty turns it off
 }
 
@@ -117,6 +120,7 @@ func (c *Client) Fetch(ctx context.Context) Result {
 		r.Errors = append(r.Errors, err.Error())
 	}
 	c.addAuthors(ctx, tasks)
+	c.addComments(ctx)
 	r.Tasks = append(tasks, c.notes...)
 	r.Limited = limited || c.moreNotes
 	r.Interval = c.pollEvery
@@ -276,9 +280,12 @@ func appendTasks(tasks []Task, source string, nodes []node) []Task {
 }
 
 type notification struct {
-	Reason     string
-	UpdatedAt  time.Time `json:"updated_at"`
-	Subject    struct{ Title, URL, Type string }
+	Reason    string
+	UpdatedAt time.Time `json:"updated_at"`
+	Subject   struct {
+		Title, URL, Type string
+		LatestCommentURL string `json:"latest_comment_url"`
+	}
 	Repository struct {
 		FullName string `json:"full_name"`
 		HTMLURL  string `json:"html_url"`
@@ -335,13 +342,18 @@ func appendNotes(notes []Task, list []notification) []Task {
 		if n.Reason == "mention" || n.Reason == "team_mention" {
 			source = "mentioned"
 		}
-		notes = append(notes, Task{
+		t := Task{
 			URL:     webURL(n.Subject.URL, n.Repository.HTMLURL),
 			Title:   n.Subject.Title,
 			Repo:    n.Repository.FullName,
 			Updated: n.UpdatedAt,
 			Source:  source,
-		})
+		}
+		// "author" is activity on something you opened, "comment" is activity where you took part.
+		if n.Reason == "author" || n.Reason == "comment" {
+			t.CommentAPI = n.Subject.LatestCommentURL
+		}
+		notes = append(notes, t)
 	}
 	return notes
 }

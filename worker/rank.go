@@ -16,28 +16,30 @@ const (
 
 // Item is a ranked task as the UI shows it.
 type Item struct {
-	ID      string       `json:"id"`
-	URL     string       `json:"url"`
-	Title   string       `json:"title"`
-	Repo    string       `json:"repo"`
-	Reason  string       `json:"reason"`
-	Why     string       `json:"why"`
-	Kind    string       `json:"kind"` // review, branch, mention, assigned, mine, local or rest; picks the icon
-	Rank    int          `json:"rank"`
-	Local   bool         `json:"local"`
-	Failing bool         `json:"failing"`
-	Pinned  bool         `json:"pinned"`
-	Author  string       `json:"author"` // who opened it, when GitHub said
-	Number  int          `json:"number"` // the pull request or issue number; 0 for a repository page
-	Type    string       `json:"type"`   // "pr", "issue" or ""
-	Updated time.Time    `json:"updated"`
-	Path    string       `json:"path"`    // local clone, if any
-	Overlap []string     `json:"overlap"` // files this pull request changes that you also changed locally
-	Clone   *CloneStatus `json:"clone"`
-	Todos   []Todo       `json:"todos"` // notes you left on this branch; informational, never changes the rank
+	ID        string       `json:"id"`
+	URL       string       `json:"url"`
+	Title     string       `json:"title"`
+	Repo      string       `json:"repo"`
+	Reason    string       `json:"reason"`
+	Why       string       `json:"why"`
+	Kind      string       `json:"kind"` // review, branch, mention, assigned, mine, local or rest; picks the icon
+	Rank      int          `json:"rank"`
+	Local     bool         `json:"local"`
+	Failing   bool         `json:"failing"`
+	Pinned    bool         `json:"pinned"`
+	Author    string       `json:"author"`    // who opened it, when GitHub said
+	Number    int          `json:"number"`    // the pull request or issue number; 0 for a repository page
+	Type      string       `json:"type"`      // "pr", "issue" or ""
+	Commenter string       `json:"commenter"` // who wrote a comment you have not read, if anybody
+	Updated   time.Time    `json:"updated"`
+	Path      string       `json:"path"`    // local clone, if any
+	Overlap   []string     `json:"overlap"` // files this pull request changes that you also changed locally
+	Clone     *CloneStatus `json:"clone"`
+	Todos     []Todo       `json:"todos"` // notes you left on this branch; informational, never changes the rank
 
 	branch   string
 	headRepo string
+	comment  string // API address of the newest comment from somebody else, if there is one
 }
 
 // Rank merges tasks that share a URL, keeping the most important reason.
@@ -77,6 +79,9 @@ func Rank(tasks []Task, repos []Repo) []Item {
 			Author:  t.Author,
 			branch:  t.Branch, headRepo: t.HeadRepo,
 		}
+		if t.Source == "comment" {
+			it.comment, it.Commenter = t.CommentAPI, t.Commenter
+		}
 		it.Type, it.Number = refOf(t.URL)
 		for _, key := range []string{repo + " " + t.Branch, repo, head} {
 			if it.Path = paths[key]; it.Path != "" {
@@ -95,6 +100,9 @@ func Rank(tasks []Task, repos []Repo) []Item {
 			it.Rank, it.Kind, it.Reason, it.Why = rankMine, "mention", "Mentioned you", "Mentions are shown even without a local clone."
 		case t.Source == "assigned":
 			it.Rank, it.Kind, it.Reason, it.Why = rankMine, "assigned", "Assigned to you", "You are assigned to this."
+		case t.Source == "comment":
+			it.Rank, it.Kind, it.Reason = rankMine, "comment", "New comment"
+			it.Why = t.Commenter + " commented on this."
 		case t.Source == "new" && it.Local:
 			// Quiet on purpose: Local only, never Focus, never an alert.
 			it.Rank, it.Kind, it.Reason = rankLocal, "local", "New pull request"
@@ -134,6 +142,9 @@ func Rank(tasks []Task, repos []Repo) []Item {
 		best.Failing = old.Failing || it.Failing
 		if best.Author == "" {
 			best.Author = old.Author + it.Author
+		}
+		if best.comment == "" {
+			best.comment, best.Commenter = old.comment+it.comment, old.Commenter+it.Commenter
 		}
 		for _, other := range []Item{old, it} {
 			if best.branch == "" {

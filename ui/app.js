@@ -40,6 +40,7 @@ const ICONS = {
   branch: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
   mention: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8',
   assigned: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  comment: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
   failing: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01',
@@ -97,6 +98,7 @@ const KINDS = {
   branch: { tone: 'sea', icon: 'branch', group: 'On your branches' },
   mention: { tone: 'mango', icon: 'mention', group: 'Mentions and assignments' },
   assigned: { tone: 'mango', icon: 'assigned', group: 'Mentions and assignments' },
+  comment: { tone: 'mango', icon: 'comment', group: 'Mentions and assignments' },
   local: { tone: 'sea', icon: 'folder', group: 'Local activity' },
   mine: { tone: 'muted', icon: 'branch', group: 'Everything else' },
   rest: { tone: 'muted', icon: 'bell', group: 'Everything else' },
@@ -191,6 +193,11 @@ function card(item) {
   }
   meta.append(el('span', 'reason tone-' + k.tone, item.reason));
   if (item.failing) meta.append(el('span', 'chip tone-coral', 'CI failing'));
+  if (item.commenter && item.kind !== 'comment') {
+    const chip = el('span', 'chip tone-mango', 'New comment');
+    chip.title = item.commenter + ' commented';
+    meta.append(chip);
+  }
   if (item.overlap?.length) {
     const chip = el('span', 'chip tone-sea', plural(item.overlap.length, 'file'));
     chip.title = 'Changes files you also changed here';
