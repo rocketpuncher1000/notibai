@@ -58,7 +58,7 @@ func worktreesDir() string {
 
 func vscodePath() string {
 	var guesses []string
-	for _, base := range []string{filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs"), os.Getenv("ProgramFiles")} {
+	for _, base := range append([]string{filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs")}, programDirs()...) {
 		guesses = append(guesses, filepath.Join(base, "Microsoft VS Code", "Code.exe"))
 	}
 	// code.cmd sits in bin next to Code.exe, wherever it was installed.

@@ -20,14 +20,14 @@ type Browser struct {
 
 func detectBrowsers() []Browser {
 	list := []Browser{{ID: "default", Name: "Default browser"}}
-	local, pf, pf86 := os.Getenv("LOCALAPPDATA"), os.Getenv("ProgramFiles"), os.Getenv("ProgramFiles(x86)")
+	local := os.Getenv("LOCALAPPDATA")
 	for _, b := range []struct{ name, exe, data string }{
 		{"Chrome", `Google\Chrome\Application\chrome.exe`, `Google\Chrome\User Data`},
 		{"Edge", `Microsoft\Edge\Application\msedge.exe`, `Microsoft\Edge\User Data`},
 		{"Brave", `BraveSoftware\Brave-Browser\Application\brave.exe`, `BraveSoftware\Brave-Browser\User Data`},
 	} {
 		exe := ""
-		for _, base := range []string{pf, pf86, local} {
+		for _, base := range append(programDirs(), local) {
 			if base == "" {
 				continue
 			}
@@ -48,6 +48,26 @@ func detectBrowsers() []Browser {
 		}
 	}
 	return list
+}
+
+// programDirs lists the Program Files folders to look in. A 32-bit build on 64-bit Windows is told
+// that ProgramFiles is the "(x86)" folder, so ProgramW6432 is read too to still find 64-bit apps.
+func programDirs() []string {
+	var out []string
+	for _, key := range []string{"ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"} {
+		v := os.Getenv(key)
+		if v == "" {
+			continue
+		}
+		seen := false
+		for _, o := range out {
+			seen = seen || strings.EqualFold(o, v)
+		}
+		if !seen {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 // parseProfiles returns [directory, display name] pairs from a Chromium "Local State" file.
