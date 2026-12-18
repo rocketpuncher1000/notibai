@@ -27,6 +27,9 @@ type Item struct {
 	Local   bool         `json:"local"`
 	Failing bool         `json:"failing"`
 	Pinned  bool         `json:"pinned"`
+	Author  string       `json:"author"` // who opened it, when GitHub said
+	Number  int          `json:"number"` // the pull request or issue number; 0 for a repository page
+	Type    string       `json:"type"`   // "pr", "issue" or ""
 	Updated time.Time    `json:"updated"`
 	Path    string       `json:"path"`    // local clone, if any
 	Overlap []string     `json:"overlap"` // files this pull request changes that you also changed locally
@@ -71,8 +74,10 @@ func Rank(tasks []Task, repos []Repo) []Item {
 			ID: t.URL, URL: t.URL, Title: t.Title, Repo: t.Repo, Updated: t.Updated,
 			Local:   cloned[repo] || cloned[head],
 			Failing: t.Checks == "FAILURE" || t.Checks == "ERROR",
+			Author:  t.Author,
 			branch:  t.Branch, headRepo: t.HeadRepo,
 		}
+		it.Type, it.Number = refOf(t.URL)
 		for _, key := range []string{repo + " " + t.Branch, repo, head} {
 			if it.Path = paths[key]; it.Path != "" {
 				break
@@ -127,6 +132,9 @@ func Rank(tasks []Task, repos []Repo) []Item {
 		}
 		best.Local = old.Local || it.Local
 		best.Failing = old.Failing || it.Failing
+		if best.Author == "" {
+			best.Author = old.Author + it.Author
+		}
 		for _, other := range []Item{old, it} {
 			if best.branch == "" {
 				best.branch, best.headRepo = other.branch, other.headRepo

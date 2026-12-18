@@ -61,6 +61,7 @@ On first use the app lists prerequisites and asks you to accept the privacy poli
 
 ## Working the list
 
+- Each pull request or issue shows its number and who opened it, such as "PR #42 · by mia-santos", under the title. Your own show "by you". Pages that are not a pull request or an issue, such as a CI failure on a branch, show neither.
 - Each task has a round badge: mango needs you, sea is on your machine, coral has failing checks, grey is the rest. From four tasks on, the list is grouped under small headings.
 - Hover a task, or tab to it, for **Pin**, **Snooze 4 hours** and **Done**. **Done** and **Snooze** show an Undo for six seconds.
 - **New pull requests:** other people's open, non-draft, non-bot pull requests from the last 7 days in your cloned repositories show quietly in the Local tab (never Focus, never an alert), so a pull request nobody has asked you to review is not invisible. One batched GraphQL request reads the newest 10 per repository, up to 40 repositories. Settings, General can turn it off.

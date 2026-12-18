@@ -56,7 +56,7 @@ func TestNewPRTasks(t *testing.T) {
 func TestNewPRRanksQuietlyInLocal(t *testing.T) {
 	repos := []Repo{{Path: `C:\code\api`, Slugs: []string{"acme/api"}, Branch: "main"}}
 	tasks := []Task{
-		{URL: "https://github.com/acme/api/pull/418", Title: "Reading position", Repo: "Acme/API", Source: "new", Author: "Jayvan123", Branch: "s7/x"},
+		{URL: "https://github.com/acme/api/pull/418", Title: "Reading position", Repo: "Acme/API", Source: "new", Author: "mia-santos", Branch: "s7/x"},
 		{URL: "https://github.com/other/far/pull/1", Title: "Not cloned", Repo: "other/far", Source: "new"},
 		{URL: "https://github.com/acme/api/pull/9", Title: "Asked of me", Repo: "acme/api", Source: "review"},
 		{URL: "https://github.com/acme/api/pull/9", Title: "Asked of me", Repo: "acme/api", Source: "new"},
@@ -70,7 +70,7 @@ func TestNewPRRanksQuietlyInLocal(t *testing.T) {
 		by[it.URL] = it
 	}
 	n := by["https://github.com/acme/api/pull/418"]
-	if n.Rank != rankLocal || n.Reason != "New pull request" || n.Kind != "local" || !n.Local || !strings.Contains(n.Why, "Jayvan123") {
+	if n.Rank != rankLocal || n.Reason != "New pull request" || n.Kind != "local" || !n.Local || !strings.Contains(n.Why, "mia-santos") {
 		t.Errorf("new PR: %+v", n)
 	}
 	if alertKind(n) {

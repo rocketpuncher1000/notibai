@@ -160,6 +160,19 @@ function quickButton(name, label, className, onClick) {
 }
 
 // One row per task. Pin, snooze and done appear on hover or focus; the rest stays behind the menu button.
+// Who opened it: your own account reads as "you".
+function who(item) {
+  return item.author && item.author.toLowerCase() === (state.login || '').toLowerCase() ? 'you' : item.author;
+}
+
+// "PR #42 · by mia-santos", so which one it is and who opened it can be read at a glance.
+function byline(item) {
+  const bits = [];
+  if (item.number) bits.push(`${item.type === 'issue' ? 'Issue' : 'PR'} #${item.number}`);
+  if (item.author) bits.push('by ' + who(item));
+  return bits.join(' · ');
+}
+
 function card(item) {
   const k = kindOf(item);
   const li = el('li', 'task tone-' + (item.failing ? 'coral' : k.tone) + (isFresh(item.id) ? ' fresh' : ''));
@@ -189,7 +202,8 @@ function card(item) {
     meta.append(chip);
   }
   meta.append(el('span', 'repo', item.repo), el('span', 'age', age(item.updated)));
-  open.append(el('span', 'title', item.title), meta);
+  const by = byline(item);
+  open.append(el('span', 'title', item.title), ...(by ? [el('span', 'byline', by)] : []), meta);
 
   const expanded = openMenu === item.id;
   const more = button('⋯', 'more', () => { openMenu = expanded ? null : item.id; render(); });
@@ -497,8 +511,10 @@ function renderIsland() {
     tone = item.failing ? 'coral' : k.tone;
     title = item.title;
     parts.push(el('b', '', item.reason));
-    parts.push(document.createTextNode(`${item.failing ? ' · CI failing' : ''} · ${age(item.updated)} · ${item.repo}`));
-    note = `${item.reason}${item.failing ? ' · CI failing' : ''} · ${age(item.updated)} · ${item.repo}`;
+    // The number and author come before the age and repository, which are what the line cuts off.
+    const tail = `${item.number ? ' · #' + item.number : ''}${item.author ? ' · by ' + who(item) : ''} · ${age(item.updated)} · ${item.repo}`;
+    parts.push(document.createTextNode(`${item.failing ? ' · CI failing' : ''}${tail}`));
+    note = `${item.reason}${item.failing ? ' · CI failing' : ''}${tail}`;
   } else if (!state.folders.length) {
     title = 'Add your project folders';
     note = 'Expand, then open Settings';

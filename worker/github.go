@@ -19,7 +19,7 @@ var api = "https://api.github.com" // a variable so tests can use a local server
 type Task struct {
 	URL, Title, Repo, HeadRepo, Branch, Checks string
 	Source                                     string // review, assigned, mentioned, authored, new, notification
-	Author                                     string // who opened a new pull request
+	Author                                     string // who opened it, when known
 	Updated                                    time.Time
 	Files                                      []string // paths a pull request changes; first 100
 }
@@ -41,7 +41,8 @@ type Client struct {
 	notes        []Task
 	pollEvery    time.Duration
 	moreNotes    bool
-	NewPRs       []string // owner/repo of cloned repositories to look for new pull requests in; empty turns it off
+	authors      map[string]string // page URL to who opened it, for items that only came from notifications
+	NewPRs       []string          // owner/repo of cloned repositories to look for new pull requests in; empty turns it off
 }
 
 func NewClient(token string) *Client {
@@ -115,6 +116,7 @@ func (c *Client) Fetch(ctx context.Context) Result {
 	if err := c.notifications(ctx); err != nil {
 		r.Errors = append(r.Errors, err.Error())
 	}
+	c.addAuthors(ctx, tasks)
 	r.Tasks = append(tasks, c.notes...)
 	r.Limited = limited || c.moreNotes
 	r.Interval = c.pollEvery
@@ -129,8 +131,8 @@ const (
 )
 
 const taskFields = `fragment t on SearchResultItem{
- ... on Issue{url title updatedAt repository{nameWithOwner}}
- ... on PullRequest{url title updatedAt repository{nameWithOwner} headRefName headRepository{nameWithOwner}
+ ... on Issue{url title updatedAt author{login} repository{nameWithOwner}}
+ ... on PullRequest{url title updatedAt author{login} repository{nameWithOwner} headRefName headRepository{nameWithOwner}
   files(first:100){nodes{path}}
   commits(last:1){nodes{commit{statusCheckRollup{state}}}}}
 }`
@@ -161,6 +163,7 @@ type searchPage struct {
 type node struct {
 	URL, Title     string
 	UpdatedAt      time.Time
+	Author         *struct{ Login string } // null for a deleted account
 	Repository     struct{ NameWithOwner string }
 	HeadRefName    string
 	HeadRepository *struct{ NameWithOwner string }
@@ -253,6 +256,9 @@ func appendTasks(tasks []Task, source string, nodes []node) []Task {
 			continue // hidden from this token, for example by organization SSO
 		}
 		t := Task{URL: n.URL, Title: n.Title, Repo: n.Repository.NameWithOwner, Updated: n.UpdatedAt, Source: source, Branch: n.HeadRefName}
+		if n.Author != nil {
+			t.Author = n.Author.Login
+		}
 		if n.HeadRepository != nil {
 			t.HeadRepo = n.HeadRepository.NameWithOwner
 		}
