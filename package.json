@@ -2,7 +2,7 @@
   "name": "notibai",
   "private": true,
   "license": "Apache-2.0",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "scripts": {
     "worker": "go build -C worker -o ../src-tauri/binaries/notibai-worker-x86_64-pc-windows-msvc.exe .",
     "test": "go test -C worker ./...",
