@@ -71,7 +71,10 @@ func Rank(tasks []Task, repos []Repo) []Item {
 	byURL := map[string]Item{}
 	for _, t := range tasks {
 		repo, head := strings.ToLower(t.Repo), strings.ToLower(t.HeadRepo)
-		onBranch := t.Branch != "" && (branches[repo+" "+t.Branch] || branches[head+" "+t.Branch])
+		// Another person's fork can use the same branch name, such as develop, without being your branch.
+		fork := head != "" && head != repo
+		onBranch := t.Branch != "" && (branches[head+" "+t.Branch] ||
+			(branches[repo+" "+t.Branch] && (!fork || t.Source == "authored")))
 		it := Item{
 			ID: t.URL, URL: t.URL, Title: t.Title, Repo: t.Repo, Updated: t.Updated,
 			Local:   cloned[repo] || cloned[head],

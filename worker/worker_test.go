@@ -42,6 +42,25 @@ func TestRankOrderAndMerge(t *testing.T) {
 	}
 }
 
+func TestForkWithTheSameBranchNameIsNotYourBranch(t *testing.T) {
+	repos := []Repo{{Slugs: []string{"acme/api"}, Branch: "develop"}}
+	items := Rank([]Task{
+		{URL: "fork", Repo: "acme/api", HeadRepo: "sam/api", Branch: "develop", Source: "new"},
+		{URL: "same", Repo: "acme/api", HeadRepo: "Acme/API", Branch: "develop", Source: "new"},
+		{URL: "own", Repo: "acme/api", HeadRepo: "me/api", Branch: "develop", Source: "authored"},
+	}, repos)
+	got := map[string]string{}
+	for _, it := range items {
+		got[it.ID] = it.Kind
+	}
+	if got["fork"] != "local" {
+		t.Errorf("another person's fork is only a new pull request: %q", got["fork"])
+	}
+	if got["same"] != "branch" || got["own"] != "branch" {
+		t.Errorf("same repository = %q, your own from a fork = %q, want branch", got["same"], got["own"])
+	}
+}
+
 func TestVisible(t *testing.T) {
 	now := time.Now()
 	items := []Item{{ID: "done", Updated: now}, {ID: "changed", Updated: now}, {ID: "snoozed"}, {ID: "plain"}, {ID: "pinned"}}
