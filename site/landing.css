@@ -206,6 +206,20 @@ article p { font-size: 15px; }
 .trust li::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 0; border-radius: 50%; background: #5ed3bf; }
 kbd { font: 600 .82em Consolas, monospace; background: #15171c; border: 1px solid #2c303a; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; color: #f5f6f8; white-space: nowrap; }
 
+/* Which build to download */
+.builds h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.15; letter-spacing: -.045em; margin: 14px 0 20px; }
+.builds .lead { max-width: none; margin-bottom: 24px; }
+.builds .lead b { color: white; font-weight: 600; }
+#detected { margin: -8px 0 24px; color: var(--accent); }
+.builds ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.builds li { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(22px, 2.4vw, 34px); background: linear-gradient(145deg,#141519,#0e0f12); border: 1px solid var(--line); border-radius: 20px; }
+.builds li.match { border-color: var(--accent); }
+.builds h3 { margin-top: 0; }
+.builds li p { color: #b7bac4; font-size: 15px; margin-bottom: 18px; }
+.builds li .tag { color: var(--accent); font: 600 12px/1.5 Consolas, monospace; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
+.builds .ghost { margin: auto 0 0; }
+@media (max-width: 850px) { .builds ul { grid-template-columns: 1fr; } }
+
 /* How it ranks */
 .signals { display: grid; grid-template-columns: 44% 52%; gap: 4%; align-items: center; }
 .signals h2, .whatsnew h2, .faq h2, .cta h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.15; letter-spacing: -.045em; margin: 14px 0 20px; }

@@ -22,8 +22,9 @@
   <meta name="twitter:image:alt" content="NotiBai, a GitHub widget for Windows. Your GitHub work, in focus, with a list of review requests, mentions and assignments.">
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="style.css?v=4">
-  <link rel="stylesheet" href="landing.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=5">
   <script src="preview.js" defer></script>
+  <script src="download.js" defer></script>
 </head>
 <body>
   <header class="wrap bar">
@@ -37,8 +38,8 @@
         <p class="label">GitHub widget for Windows &middot; v0.9</p>
         <h1>Your GitHub<br>work, <em>in focus.</em></h1>
         <p class="lead">NotiBai ranks your reviews, mentions and assignments by what is actually cloned and checked out on your PC, and keeps the next one a glance away.</p>
-        <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="#new">See what&rsquo;s new</a></p>
-        <p class="small">Version 0.9.5 &nbsp;&middot;&nbsp; 64-bit &nbsp;&middot;&nbsp; Also available for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a></p>
+        <p><a class="button" data-download href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="#new">See what&rsquo;s new</a></p>
+        <p class="small">Version 0.9.5 &nbsp;&middot;&nbsp; <span data-download-name>64-bit (x64), for most PCs</span> &nbsp;&middot;&nbsp; <a href="#download">Which one do I need?</a></p>
         <p class="small">This pilot installer is unsigned. Windows may show a warning.</p>
         <ul class="trust" aria-label="Privacy at a glance">
           <li>No NotiBai server, no analytics</li>
@@ -85,6 +86,33 @@
           <button type="button" data-view="light" aria-pressed="false">Light</button>
         </div>
       </div>
+    </section>
+
+    <section class="wrap builds" id="download">
+      <p class="label">Download</p>
+      <h2>Which one do I need?</h2>
+      <p class="lead">Open <b>Windows Settings, System, About</b> and read <b>System type</b>.</p>
+      <p id="detected" role="status" hidden></p>
+      <ul>
+        <li data-build="x64" data-name="64-bit (x64)">
+          <p class="tag" hidden>Your PC</p>
+          <h3>64-bit (x64)</h3>
+          <p>Windows 10 or 11 on an Intel or AMD processor. Most PCs. System type says &ldquo;x64-based processor&rdquo;.</p>
+          <a class="ghost" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe">Download 64-bit (x64)</a>
+        </li>
+        <li data-build="arm64" data-name="ARM64">
+          <p class="tag" hidden>Your PC</p>
+          <h3>ARM64</h3>
+          <p>Windows on ARM, such as a Snapdragon laptop. System type says &ldquo;ARM-based processor&rdquo;.</p>
+          <a class="ghost" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">Download ARM64</a>
+        </li>
+        <li data-build="x86" data-name="32-bit (x86)">
+          <p class="tag" hidden>Your PC</p>
+          <h3>32-bit (x86)</h3>
+          <p>32-bit Windows 10 only. System type says &ldquo;32-bit operating system&rdquo;.</p>
+          <a class="ghost" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">Download 32-bit (x86)</a>
+        </li>
+      </ul>
     </section>
 
     <section class="wrap signals" id="signals">
@@ -207,8 +235,8 @@
 
     <section class="wrap cta">
       <h2>Get your <em>focus</em> back.</h2>
-      <p><a class="button" href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="docs.html">Read the docs</a></p>
-      <p class="small">Version 0.9.5. Also for <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-arm64.exe">ARM64</a> and <a href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x86.exe">32-bit</a>.</p>
+      <p><a class="button" data-download href="https://github.com/rocketpuncher1000/notibai/releases/latest/download/NotiBai-setup-x64.exe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Download for Windows</a> <a class="ghost" href="docs.html">Read the docs</a></p>
+      <p class="small">Version 0.9.5. <span data-download-name>64-bit (x64), for most PCs</span>. <a href="#download">Which one do I need?</a></p>
     </section>
   </main>
 
